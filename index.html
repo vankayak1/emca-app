@@ -1,0 +1,1176 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMCA Regatas</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="icon" href="logo.jpg">
+<style>
+:root{--bg:#f1f3f6;--card:#fff;--ink:#0f1720;--mut:#7b8794;--line:rgba(40,60,80,.16);--pri:#0b6bb5;--ok:#2e9d4f;--bad:#d62f2f;--warn:#b86e00;--acc:#f2c200;--fill:rgba(60,90,120,.10);--seg:#fff;--blur:rgba(241,243,246,.86)}
+@media (prefers-color-scheme:dark){:root{--bg:#0a1119;--card:#121c27;--ink:#f1f4f7;--mut:#8fa1b3;--line:rgba(120,150,180,.22);--pri:#4aa8ea;--ok:#46c46f;--bad:#ff5d55;--warn:#f0b04a;--acc:#f2c200;--fill:rgba(120,150,180,.16);--seg:#2d435a;--blur:rgba(10,17,25,.86)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.35 -apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+header{max-width:900px;margin:0 auto;padding:0 16px}
+.topbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;min-height:50px;margin:0 -16px;padding:env(safe-area-inset-top) 16px 0;background:var(--blur);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+#estado{margin-left:auto;font-size:13px;color:var(--mut)}
+.plain{background:none;border:0;color:var(--pri);font:inherit;font-size:20px;padding:8px 0;cursor:pointer}
+.plain[hidden]{display:none}
+.titlerow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 12px}
+h1{margin:0;font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
+.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#000;flex:none;border:2px solid var(--acc)}
+main{max-width:900px;margin:0 auto;padding:4px 16px 20px}
+h2{font-size:22px;margin:0 0 10px;font-weight:700}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;background:var(--blur);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabbar:empty{display:none}
+.tabbar button{position:relative;flex:1;max-width:170px;background:none;border:0;color:var(--mut);font:inherit;font-size:12px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;cursor:pointer}
+.tabbar button.on{color:var(--pri)}
+.tabbar button.on::before{content:"";position:absolute;top:-6px;width:30px;height:3px;border-radius:0 0 3px 3px;background:var(--acc)}
+.tabbar svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:16px}
+.group{background:var(--card);border-radius:14px;margin-bottom:16px;overflow:hidden}
+.gt{margin:22px 16px 7px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.02em}
+.gf{margin:-8px 16px 16px;font-size:14px;color:var(--mut)}
+.li{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;padding:10px 16px;background:none;border:0;border-bottom:.5px solid var(--line);color:inherit;font:inherit;text-align:left}
+.li:last-child{border-bottom:0}
+button.li{cursor:pointer}
+label.li{margin:0;font-size:inherit;color:inherit;text-transform:none;letter-spacing:0}
+.li .t{font-size:18px}.li .s{font-size:14px;color:var(--mut);margin-top:1px}
+.li .v{font-size:24px;font-weight:600;flex:none}
+.chev::after{content:'›';color:var(--mut);font-size:28px;line-height:1;margin-left:6px}
+.sw{position:relative;width:62px;height:38px;border-radius:19px;border:0;background:rgba(120,120,128,.32);transition:background .2s;flex:none;cursor:pointer;padding:0}
+.sw::after{content:'';position:absolute;top:2px;left:2px;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:transform .2s}
+.sw.on{background:var(--pri)}.sw.on::after{transform:translateX(24px)}
+.vt{font-size:17px;color:var(--mut);margin-right:10px}.vt.on{color:var(--pri);font-weight:600}
+.pc{background:var(--card);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;min-height:66px}
+.who{min-width:0}.pn{font-size:19px;font-weight:600}
+.link{color:var(--pri);cursor:pointer;background:none;border:0;padding:0;font:inherit}
+.fam{font-size:15px;margin-top:2px;display:inline-block;text-align:left}
+.det{border-top:.5px solid var(--line);padding:2px 0 14px}
+.pay .pill{padding:7px 16px;border-radius:99px;font-size:17px;font-weight:700;color:#fff;flex:none}
+.pay.si .pill{background:var(--ok)}.pay.no .pill{background:var(--bad)}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;gap:2px}
+.det .seg{margin:10px 16px 0}
+.seg button{flex:1;min-height:46px;border:0;background:none;border-radius:8px;color:var(--ink);font:inherit;font-size:17px;cursor:pointer;padding:0 6px}
+.seg button.sel{background:var(--seg);box-shadow:0 1px 3px rgba(0,0,0,.22);font-weight:600}
+input,select{font:inherit;font-size:18px;color:var(--ink);background:var(--fill);border:0;border-radius:10px;padding:12px 14px;max-width:100%;min-height:50px;-webkit-appearance:none;appearance:none}
+select{padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%238a8a8e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.srch{width:100%;margin-bottom:10px}
+.bsel{width:calc(100% - 32px);margin:10px 16px 0}
+input::placeholder{color:var(--mut)}
+label{display:block;font-size:13px;color:var(--mut);margin:14px 0 5px;text-transform:uppercase;letter-spacing:.02em}
+.b{display:inline-flex;align-items:center;justify-content:center;background:var(--pri);color:#fff;border:0;border-radius:14px;padding:14px 20px;min-height:52px;font:inherit;font-weight:600;cursor:pointer}
+.b.g{background:var(--fill);color:var(--pri)}
+.b.r{background:rgba(214,47,47,.12);color:var(--bad)}
+.b.full{width:100%;margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--fill);color:var(--mut);vertical-align:2px}
+.tag.club{background:rgba(11,107,181,.14);color:var(--pri)}.tag.per{background:rgba(242,194,0,.28);color:var(--warn)}
+.warn{color:var(--warn)}.bad{color:var(--bad)}.ok{color:var(--ok)}.mut{color:var(--mut)}
+dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:20px;width:min(92vw,470px);max-height:90vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.42)}
+dialog h2{margin:0 0 6px}
+dialog input,dialog select{width:100%}
+@media (max-width:600px){dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:22px 22px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}h1{font-size:32px}}
+.biglogo{display:block;width:96px;height:96px;border-radius:50%;margin:0 auto 14px;background:#000;border:3px solid var(--acc)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:4px;z-index:30;background:linear-gradient(90deg,var(--pri) 0 34%,var(--acc) 34% 67%,var(--bad) 67%)}
+/* ---------- Más onda: relieve, degradados y movimiento ---------- */
+:root{--sh:0 1px 2px rgba(16,40,70,.06),0 8px 24px rgba(16,40,70,.08);--hero1:#082a4d;--hero2:#0b6bb5;--hero3:#35a7e6}
+@media (prefers-color-scheme:dark){:root{--sh:0 1px 2px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.35);--hero1:#06182c;--hero2:#0a4f86;--hero3:#1b7fc0}}
+body{background:radial-gradient(140% 50% at 50% 0,rgba(11,107,181,.12),transparent 70%),var(--bg);background-attachment:fixed;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+body::before{display:none}
+header{max-width:none;margin:0 0 12px;padding:0 max(16px,calc((100vw - 900px)/2 + 16px)) 28px;color:#fff;border-radius:0 0 32px 32px;box-shadow:0 10px 30px rgba(8,42,77,.28);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='28' viewBox='0 0 140 28'%3E%3Cpath d='M0 14 Q17.5 0 35 14 T70 14 T105 14 T140 14' fill='none' stroke='white' stroke-opacity='.13' stroke-width='2.5'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='28' viewBox='0 0 180 28'%3E%3Cpath d='M0 14 Q22.5 0 45 14 T90 14 T135 14 T180 14' fill='none' stroke='white' stroke-opacity='.09' stroke-width='2'/%3E%3C/svg%3E"),linear-gradient(155deg,var(--hero1),var(--hero2) 62%,var(--hero3));background-repeat:repeat-x,repeat-x,no-repeat;background-position:0 74%,-50px 94%,0 0}
+.topbar{position:static;margin:0;padding:env(safe-area-inset-top) 0 0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.plain{color:#fff}
+#estado{color:rgba(255,255,255,.85)}
+#estado[style*="--bad"]{color:#ffd2cc !important}
+h1{color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.22)}
+.avatar{box-shadow:0 0 0 3px rgba(255,255,255,.28)}
+.titlerow{padding-bottom:6px}
+main{padding-top:6px}
+.card,.group,.pc{box-shadow:var(--sh)}
+.pc{transition:box-shadow .2s}
+.pc.on{box-shadow:inset 5px 0 0 var(--pri),var(--sh)}
+.av{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;color:#fff;font-weight:700;font-size:17px;letter-spacing:.02em;flex:none;text-transform:uppercase;box-shadow:inset 0 -4px 8px rgba(0,0,0,.16),0 2px 6px rgba(0,0,0,.12)}
+.ph{gap:12px;justify-content:flex-start}
+.ph .row{margin-left:auto}
+.who{flex:1}
+.li .av{width:42px;height:42px;font-size:15px}
+.ico{width:46px;height:46px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:24px;flex:none;background:linear-gradient(145deg,var(--hero3),var(--hero2));box-shadow:0 4px 10px rgba(11,107,181,.3)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.tile{background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:var(--sh)}
+.tile .k{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.tile .n{font-size:40px;font-weight:800;line-height:1.05;letter-spacing:-.03em;margin-top:4px}
+.tile .n small{font-size:15px;font-weight:600;color:var(--mut);letter-spacing:0}
+.tile .n2{font-size:25px;font-weight:700;margin-top:10px;letter-spacing:-.01em}
+.tile .s{font-size:13px;color:var(--mut);margin-top:7px;line-height:1.25}
+.tile.hero{background:linear-gradient(145deg,var(--hero2),var(--hero3));color:#fff;box-shadow:0 10px 24px rgba(11,107,181,.35)}
+.tile.hero .k,.tile.hero .s{color:rgba(255,255,255,.88)}
+.bar{height:9px;border-radius:99px;background:var(--fill);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff9f1a,var(--acc));transition:width .4s}
+.bar i.full{background:linear-gradient(90deg,#27a24a,#4cc96b)}
+.tabbar{left:50%;right:auto;transform:translateX(-50%);width:min(440px,calc(100% - 24px));bottom:calc(10px + env(safe-area-inset-bottom));border-radius:30px;border:.5px solid var(--line);padding:7px 8px;box-shadow:0 14px 34px rgba(8,42,77,.24)}
+.tabbar button{border-radius:22px;padding:6px 0}
+.tabbar button.on{background:var(--fill)}
+.tabbar button.on::before{display:none}
+.b{background:linear-gradient(180deg,#2192e2,var(--pri));box-shadow:0 6px 16px rgba(11,107,181,.32)}
+.b.g,.b.r{box-shadow:none}
+.b.g{background:var(--fill)}
+.b.r{background:rgba(214,47,47,.12)}
+button:active,.b:active{transform:scale(.985)}
+button.li:active{background:var(--fill)}
+.gt{display:flex;align-items:center;gap:8px;font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.login{background:linear-gradient(155deg,var(--hero1),var(--hero2) 62%,var(--hero3));background-attachment:fixed}
+.login header,.login .tabbar{display:none}
+.login main{display:flex;align-items:center;min-height:100vh;padding-top:70px}
+.login main>.card{width:100%;box-shadow:0 24px 60px rgba(0,0,0,.32)}
+.login .biglogo{width:112px;height:112px;margin-top:-76px;box-shadow:0 10px 28px rgba(0,0,0,.4)}
+/* ---------- Rojo EMCA + liquid glass ---------- */
+:root{--bg:#f6f2f1;--ink:#1c1214;--mut:#8b7f82;--line:rgba(90,30,40,.14);--pri:#cf1f36;--acc:#f2c200;--fill:rgba(120,50,60,.09);--blur:rgba(246,242,241,.86);--hero1:#4d0813;--hero2:#b3122a;--hero3:#f0584a;--sh:0 1px 2px rgba(60,10,20,.06),0 8px 24px rgba(60,10,20,.09)}
+@media (prefers-color-scheme:dark){:root{--bg:#150b0d;--card:#221417;--ink:#f6eeee;--mut:#b09aa0;--line:rgba(255,160,170,.2);--pri:#ff5a62;--fill:rgba(255,150,160,.14);--seg:#4d2e34;--blur:rgba(21,11,13,.86);--hero1:#2a050b;--hero2:#8f0f22;--hero3:#d6393f;--sh:0 1px 2px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.4)}}
+body{background:radial-gradient(140% 50% at 50% 0,rgba(207,31,54,.11),transparent 70%),var(--bg);background-attachment:fixed}
+header{box-shadow:0 10px 30px rgba(77,8,19,.3)}
+.tile.hero{box-shadow:0 10px 24px rgba(179,18,42,.38)}
+.ico{box-shadow:0 4px 10px rgba(179,18,42,.32)}
+.b{background:linear-gradient(180deg,#e23a4d,var(--pri));box-shadow:0 6px 16px rgba(207,31,54,.34)}
+.b.g{background:var(--fill);box-shadow:none}
+.tag.club{background:rgba(207,31,54,.12);color:var(--pri)}
+.sw.on{background:var(--ok)}
+.vt.on{color:var(--ok)}
+.pc.on{box-shadow:inset 5px 0 0 var(--ok),var(--sh)}
+
+/* Barra de abajo: vidrio líquido */
+.tabbar{
+  background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.34));
+  -webkit-backdrop-filter:blur(24px) saturate(200%) brightness(1.06);
+  backdrop-filter:blur(24px) saturate(200%) brightness(1.06);
+  border:1px solid rgba(255,255,255,.7);
+  border-radius:34px;
+  padding:8px;
+  box-shadow:0 18px 40px rgba(77,8,19,.30),0 2px 6px rgba(77,8,19,.12),inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1.5px 0 rgba(255,255,255,.3),inset 0 0 22px rgba(255,255,255,.28)
+}
+.tabbar button{color:var(--ink);opacity:.78;font-weight:600;font-size:12px;border-radius:26px;padding:7px 0;transition:background .25s,transform .2s,opacity .2s}
+.tabbar button.on{opacity:1;color:var(--pri);background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.45));box-shadow:0 4px 14px rgba(77,8,19,.18),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.4)}
+.tabbar svg{stroke-width:1.9}
+@media (prefers-color-scheme:dark){
+  .tabbar{background:linear-gradient(180deg,rgba(70,40,46,.62),rgba(40,22,26,.42));border:1px solid rgba(255,255,255,.2);box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1.5px 0 rgba(255,255,255,.28),inset 0 -1.5px 0 rgba(255,255,255,.06),inset 0 0 22px rgba(255,255,255,.06)}
+  .tabbar button.on{background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.1));box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+}
+/* ---------- Pagos de tres estados, "corre en" y trailer a mano ---------- */
+.payrow{padding:12px 16px 0}
+.paylbl{font-size:16px;font-weight:600;margin-bottom:6px}
+.pseg button{font-size:16px;min-height:44px}
+.seg button.sel.debe{background:var(--bad);color:#fff}
+.seg button.sel.pago{background:var(--ok);color:#fff}
+.seg button.sel.asoc{background:var(--acc);color:#1c1214}
+.corre{padding:12px 16px 0}
+.pchip{display:block;width:100%;text-align:left;background:var(--fill);border:0;border-radius:12px;padding:10px 12px;margin:6px 0;font:inherit;font-size:16px;color:var(--ink);cursor:pointer}
+.mlist{max-height:240px;overflow:auto;background:var(--fill);border-radius:12px}
+.mrow{display:flex;align-items:center;gap:12px;padding:11px 14px;margin:0;border-bottom:.5px solid var(--line);font-size:17px;color:var(--ink);text-transform:none;letter-spacing:0;cursor:pointer}
+.mrow:last-child{border-bottom:0}
+input[type=checkbox]{-webkit-appearance:auto;appearance:auto;width:24px;height:24px;min-height:0;padding:0;margin:0;accent-color:var(--pri);flex:none}
+.tchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.tchip{flex:1 1 auto;white-space:nowrap;padding:0 12px;min-width:62px;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.tchip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.extrow{margin-top:8px;gap:8px}
+.extrow input{min-height:46px;font-size:16px}
+#toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:rgba(20,20,24,.88);color:#fff;padding:10px 18px;border-radius:99px;font-size:16px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:50}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.busca{position:sticky;top:0;z-index:8;display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:8px;margin:0 -16px 10px;padding:calc(10px + env(safe-area-inset-top)) 16px 8px;background:var(--bg);box-shadow:0 8px 12px -10px rgba(0,0,0,.4)}
+.busca .srch{margin:0;min-width:0}
+.busca .seg{grid-column:1/-1}
+#res{min-height:60vh;scroll-margin-top:calc(128px + env(safe-area-inset-top))}
+.irbusca{position:fixed;right:14px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:11;border:0;border-radius:99px;background:var(--pri);color:#fff;font:inherit;font-size:16px;font-weight:700;padding:13px 18px;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
+.irbusca[hidden]{display:none}
+.grande{font-size:19px;line-height:1.4}
+.atajos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.atajos button{border:0;border-radius:16px;background:var(--card);box-shadow:var(--sh);color:var(--ink);font:inherit;font-size:18px;font-weight:700;padding:14px 8px;min-height:92px;cursor:pointer}
+.atajos i{display:block;font-style:normal;font-size:30px;margin-bottom:4px}
+.turno{margin-bottom:10px;font-size:18px}
+.turno .hora{font-size:24px;font-weight:800}
+.turno .hora span{float:right;color:var(--pri);font-size:20px}
+.turno .quien{font-weight:700;margin-top:4px;overflow-wrap:anywhere}
+.turno .pasa{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:16px}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.botec{margin-bottom:12px;font-size:18px}
+.botec .va{display:flex;align-items:center;gap:6px;font-size:15px}
+.usa{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.usa .nom{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.usa .tit{font-size:15px;color:var(--mut,#777);margin-bottom:4px}
+.acc{display:grid;grid-template-columns:1fr 1.2fr 1.2fr;gap:8px;align-items:center;margin-top:8px;font-weight:700}
+.acc button{min-height:48px;border:2px solid var(--line);border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:600;cursor:pointer;padding:6px}
+.acc button.si{border-color:var(--ok);background:var(--ok);color:#fff}
+.acc button.ap{border-color:var(--warn);background:var(--warn);color:#fff}
+.cama .marcas{font-size:15px}
+.cama{margin-bottom:10px;font-size:18px}
+.cama .enc{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:17px}
+.cama .enc>div:first-child{min-width:0;overflow-wrap:anywhere}
+.elige{display:flex;align-items:center;gap:12px;margin:0;padding:12px;font-size:18px;text-transform:none;letter-spacing:0;color:var(--ink)}
+.elige[hidden]{display:none}
+.elige input{width:26px;height:26px;flex:none}
+.elige i{color:var(--ok);font-style:normal;font-weight:700}
+.trailer{margin:0 16px 22px}
+.piso{padding:10px}
+.piso.p4{min-height:210px}
+.piso .cab{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:16px}
+.piso.p1{border:2px dashed var(--line);border-radius:14px 14px 0 0;background:var(--card);border-bottom:0}
+.chasis{border:4px solid var(--ink);border-radius:6px;background:var(--card)}
+.chasis .piso{border-bottom:4px solid var(--ink)}
+.chasis .base{height:12px}
+.ruedas{display:flex;justify-content:space-between;padding:0 14px}
+.ruedas i{width:16px;height:38px;margin-top:3px;border:4px solid var(--ink);border-radius:50%}
+.puntos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px;margin-top:10px}
+.punto{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;color:var(--ink);font:inherit;cursor:pointer;min-width:0}
+.punto i{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px dashed var(--mut);color:var(--mut);font-style:normal;font-weight:800;font-size:24px}
+.punto.lleno i{border:0;background:var(--pri);color:#fff;font-size:17px}
+.punto small{font-size:12px;line-height:1.2;text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--mut)}
+.punto.lleno small{color:var(--ink)}
+.masmenos{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+.masmenos button{white-space:nowrap;min-height:40px;border:0;border-radius:10px;background:var(--fill);color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:6px 10px;cursor:pointer}
+.lbote{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;font-size:18px;padding:12px;cursor:pointer}
+.lbote small{display:block;font-size:14px;color:var(--mut)}
+.lbote[hidden]{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar"><button id="atras" class="plain" data-act="reg-volver" hidden></button><span id="estado"></span></div>
+  <div class="titlerow"><h1 id="titulo"></h1><img class="avatar" src="logo.jpg" alt="EMCA"></div>
+</header>
+<main id="app"></main>
+<nav id="nav" class="tabbar"></nav>
+<dialog id="dlg"></dialog>
+<div id="toast"></div>
+
+<script>
+const KEY = 'emca-palistas-v1';
+const CATS = ['PREINFANTILES','INFANTILES','MENORES','CADETES','JUNIOR','SENIOR','MASTERS A','MASTERS B','MASTERS C','MASTERS D','MASTERS E','MASTERS F','MASTERS G','ACOMPAÑANTES'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const money = n => '$' + (Number(n) || 0).toLocaleString('es-AR');
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.palistas) return d; } catch (e) {}
+  return { palistas: [], botes: [], regatas: [] };
+}
+let db = load();
+let ui = { tab: 'regatas', regata: null, q: '', cat: '', filtro: 'todos' };
+/* ---------- Guardado: en el aparato y, si está configurada, en la nube compartida ---------- */
+const CFG = window.EMCA_CONFIG || {};
+const sb = (CFG.url && CFG.key && window.supabase) ? window.supabase.createClient(CFG.url, CFG.key) : null;
+let sesion = null, timerNube = null, sincronizando = false, repetir = false;
+function setEstado(t, cls) { const e = document.getElementById('estado'); if (e) { e.textContent = t; e.style.color = cls === 'bad' ? 'var(--bad)' : ''; } estadoTxt = [t, cls]; }
+let estadoTxt = ['', ''];
+function guardarLocal() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { alert('No se pudo guardar en este aparato. Descargá una copia de seguridad.'); } }
+
+/* Sin señal los cambios quedan en el teléfono, marcados como pendientes. Al volver la conexión
+   se juntan con lo que otros cargaron en la base, comparando contra la última versión compartida. */
+const K_BASE = KEY + '-base', K_PEND = KEY + '-pendiente';
+const leer = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const escribir = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const copiaDe = o => JSON.parse(JSON.stringify(o));
+const sinSubir = () => !!leer(K_PEND);
+const claveSesion = () => 'sb-' + new URL(CFG.url).hostname.split('.')[0] + '-auth-token';
+function igual(a, b) {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+  const k = Object.keys(a);
+  return k.length === Object.keys(b).length && k.every(x => igual(a[x], b[x]));
+}
+function unir(base, mio, nube) {
+  if (igual(mio, base)) return nube;
+  if (igual(nube, base) || igual(mio, nube)) return mio;
+  const conId = l => Array.isArray(l) && l.every(x => x && typeof x === 'object' && x.id);
+  const obj = o => !!o && typeof o === 'object' && !Array.isArray(o);
+  if (conId(mio) && conId(nube)) {
+    const mapa = l => new Map((conId(l) ? l : []).map(x => [x.id, x])), b = mapa(base), m = mapa(mio), n = mapa(nube);
+    return [...new Set([...n.keys(), ...m.keys()])].map(id => unir(b.get(id), m.get(id), n.get(id))).filter(x => x !== undefined);
+  }
+  if (obj(mio) && obj(nube)) {
+    const r = {};
+    new Set([...Object.keys(nube), ...Object.keys(mio)]).forEach(k => { const v = unir(obj(base) ? base[k] : undefined, mio[k], nube[k]); if (v !== undefined) r[k] = v; });
+    return r;
+  }
+  return mio === undefined ? nube : mio;
+}
+function adoptar(nuevo) {
+  if (igual(nuevo, db)) return;
+  db = copiaDe(nuevo); guardarLocal();
+  const a = document.activeElement;
+  if (!document.querySelector('dialog[open]') && !(a && /INPUT|SELECT|TEXTAREA/.test(a.tagName))) render();
+}
+const sinSenal = () => setEstado(sinSubir() ? '⚠ Sin señal · falta subir' : '⚠ Sin señal', 'bad');
+function programar() { clearTimeout(timerNube); timerNube = setTimeout(sincronizar, 500); }
+function save() {
+  guardarLocal();
+  if (!sb) return;
+  escribir(K_PEND, Date.now());
+  if (sesion) { setEstado('Guardando…'); programar(); }
+}
+async function sincronizar() {
+  if (!sb || !sesion) return;
+  if (sincronizando) { repetir = true; return; }
+  if (!navigator.onLine) return sinSenal();
+  sincronizando = true;
+  try {
+    if (sesion.sinConfirmar) {
+      const { data } = await sb.auth.getSession();
+      if (data.session) sesion = data.session;
+      else { if (!localStorage.getItem(claveSesion())) { sesion = null; render(); } else sinSenal(); return; }
+    }
+    const { data, error } = await sb.from('app_state').select('data,updated_at').eq('id', 1).maybeSingle();
+    if (error) return sinSenal();
+    if (data && !sinSubir()) {
+      escribir(K_BASE, data.data);
+      adoptar({ palistas: [], botes: [], regatas: [], ...data.data });
+      return setEstado('✓ Al día');
+    }
+    const antes = copiaDe(db);
+    const enviado = data ? copiaDe(unir(leer(K_BASE) || undefined, antes, data.data)) : antes;
+    const res = await sb.from('app_state').upsert({ id: 1, data: enviado, updated_at: new Date().toISOString() });
+    if (res.error) return sinSenal();
+    const quieto = igual(db, antes);
+    escribir(K_BASE, enviado);
+    if (quieto) escribir(K_PEND, null); else repetir = true;
+    adoptar(quieto ? enviado : unir(antes, db, enviado));
+    setEstado(quieto ? '✓ Guardado' : 'Guardando…');
+  } catch (e) { sinSenal(); }
+  finally { sincronizando = false; if (repetir) { repetir = false; programar(); } }
+}
+async function iniciar() {
+  if (!sb) return render();
+  // si ya había entrado en este teléfono, se muestra lo guardado sin esperar a la conexión
+  const guardada = leer(claveSesion());
+  if (guardada) sesion = { sinConfirmar: true, user: guardada.user || {} };
+  render();
+  sincronizar();
+  setInterval(sincronizar, 30000);
+  window.addEventListener('online', sincronizar);
+  window.addEventListener('offline', sinSenal);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizar(); });
+}
+function vLogin(msg) {
+  return `<div class="card" style="max-width:420px;margin:30px auto"><img class="biglogo" src="logo.jpg" alt="EMCA"><h2 style="font-size:26px;text-align:center;margin-bottom:2px">EMCA Regatas</h2><p class="mut" style="text-align:center;margin:0 0 6px">Escuela Municipal de Canotaje · Avellaneda</p>
+   <label>Email</label><input id="lg-mail" type="email" autocomplete="username" style="width:100%">
+   <label>Contraseña</label><input id="lg-pass" type="password" autocomplete="current-password" style="width:100%">
+   ${msg ? `<p class="bad">${esc(msg)}</p>` : ''}
+   <button class="b" data-act="login" style="width:100%;margin-top:14px;font-size:20px;min-height:56px">Entrar</button></div>`;
+}
+
+const nombre = p => p.apellido ? `${p.apellido}, ${p.nombre}` : p.nombre;
+// por categoría (en el orden del club) y, dentro de cada una, por apellido; así los nuevos quedan en su lugar
+const ordenPalistas = l => [...l].sort((a, b) => { const ia = CATS.indexOf(a.cat), ib = CATS.indexOf(b.cat); return ((ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib)) || nombre(a).localeCompare(nombre(b), "es", { sensitivity: "base" }); });
+const palista = id => db.palistas.find(p => p.id === id);
+const bote = id => db.botes.find(b => b.id === id);
+const botesOrd = () => [...db.botes].sort((a, b) => (a.nombre || "").localeCompare(b.nombre || "", "es", { numeric: true, sensitivity: "base" }));
+const fmtFecha = iso => iso ? iso.split('-').reverse().join('/') : '';
+
+/* ---------- Importar el Excel ---------- */
+function serialToISO(n) { const d = new Date(Math.round((n - 25569) * 864e5)); return isNaN(d) ? '' : d.toISOString().slice(0, 10); }
+function parseFecha(v) {
+  if (v == null || v === '') return { iso: '', bad: false };
+  if (v instanceof Date) return { iso: v.toISOString().slice(0, 10), bad: false };
+  if (typeof v === 'number') return { iso: serialToISO(v), bad: false };
+  const m = String(v).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+  if (m) {
+    let [_, d, mo, y] = m; d = +d; mo = +mo; y = +y; if (y < 100) y += y > 30 ? 1900 : 2000;
+    const dt = new Date(Date.UTC(y, mo - 1, d));
+    if (mo >= 1 && mo <= 12 && d >= 1 && dt.getUTCMonth() === mo - 1) return { iso: dt.toISOString().slice(0, 10), bad: false };
+  }
+  return { iso: '', bad: String(v) };
+}
+const digits = v => v == null || v === '' ? '' : (typeof v === 'number' ? String(Math.round(v)) : String(v).replace(/\D/g, ''));
+
+function importarExcel(file) {
+  const rd = new FileReader();
+  rd.onload = e => {
+    const wb = XLSX.read(e.target.result, { type: 'array', cellDates: true });
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: null });
+    let cat = '', out = [], avisos = [];
+    for (const r of rows) {
+      const [a, b, c, d, f] = r;
+      if ((a == null) && c && (d == null)) { cat = String(c).trim().toUpperCase(); continue; }
+      if (!c || !d) continue;
+      const fe = parseFecha(f);
+      const p = { id: uid(), apellido: String(c).trim(), nombre: String(d).trim(), dni: digits(a), cuil: digits(b), nac: fe.iso, cat, familia: '', tel: '' };
+      if (fe.bad) avisos.push(`${nombre(p)}: fecha de nacimiento inválida (“${fe.bad}”)`);
+      else if (!fe.iso) avisos.push(`${nombre(p)}: sin fecha de nacimiento`);
+      if (p.cuil && p.cuil.length !== 11) avisos.push(`${nombre(p)}: el CUIL tiene ${p.cuil.length} dígitos (debería tener 11)`);
+      out.push(p);
+    }
+    const porDni = {};
+    out.forEach(p => { if (p.dni) (porDni[p.dni] = porDni[p.dni] || []).push(p); });
+    Object.values(porDni).filter(l => l.length > 1).forEach(l => avisos.push(`DNI repetido ${l[0].dni}: ${l.map(nombre).join(' y ')}`));
+    mostrarImportacion(out, avisos);
+  };
+  rd.readAsArrayBuffer(file);
+}
+let pendiente = null;
+function mostrarImportacion(lista, avisos) {
+  pendiente = lista;
+  const ya = db.palistas.length;
+  $('#dlg').innerHTML = `<h2>Importar palistas</h2>
+    <p>Se leyeron <b>${lista.length}</b> personas.${ya ? ` <span class="warn">Ya hay ${ya} cargados: los que tengan el mismo DNI se actualizan, los nuevos se agregan.</span>` : ''}</p>
+    ${avisos.length ? `<h3>Para revisar (${avisos.length})</h3><div style="max-height:200px;overflow:auto;font-size:13px">${avisos.map(a => `<div class="warn">• ${esc(a)}</div>`).join('')}</div><p class="mut" style="font-size:13px">Se cargan igual; los corregís después tocando al palista.</p>` : '<p class="ok">Sin problemas.</p>'}
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="b g" data-act="cerrar">Cancelar</button><button class="b" data-act="confirmar-import">Cargar</button></div>`;
+  $('#dlg').showModal();
+}
+function confirmarImport() {
+  let nuevos = 0, act = 0;
+  for (const p of pendiente) {
+    const ex = p.dni && db.palistas.find(x => x.dni === p.dni && norm(x.apellido) === norm(p.apellido));
+    if (ex) { Object.assign(ex, { nombre: p.nombre, cuil: p.cuil || ex.cuil, nac: p.nac || ex.nac, cat: p.cat || ex.cat }); act++; }
+    else { db.palistas.push(p); nuevos++; }
+  }
+  save(); pendiente = null; $('#dlg').close(); render();
+  alert(`Listo: ${nuevos} nuevos, ${act} actualizados.`);
+}
+
+/* ---------- Vistas ---------- */
+const ICON = {
+  regatas: '<svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 5h12l-2.5 4L17 13H5"/></svg>',
+  palistas: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.3"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17.5" cy="9" r="2.6"/><path d="M17 14.2c2.4.3 4 2.2 4 4.8"/></svg>',
+  botes: '<svg viewBox="0 0 24 24"><path d="M2.5 15h19l-3.2 4.5H5.7z"/><path d="M12 15V4l6 8.5"/></svg>',
+  datos: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg>'
+};
+const CAT_COL = { PREINFANTILES: '#f2a900', INFANTILES: '#f08a24', MENORES: '#e5573f', CADETES: '#0b6bb5', JUNIOR: '#6a4fd1', SENIOR: '#0a2f57' };
+function catColor(c) { return CAT_COL[c] || (/^MASTERS/.test(c || '') ? '#2a9d8f' : '#7b8794'); }
+const ini = p => ((p.nombre || '')[0] || '') + ((p.apellido || '')[0] || '');
+const TABS = [['regatas', 'Regatas'], ['palistas', 'Palistas'], ['botes', 'Botes'], ['datos', 'Más']];
+function setTop(titulo, atras, ocultar) {
+  $('#titulo').textContent = titulo;
+  const a = $('#atras'); a.hidden = !atras; a.textContent = '‹ Regatas';
+  document.querySelector('.titlerow').style.display = ocultar ? 'none' : '';
+}
+function render() {
+  const f = document.activeElement, fid = f && f.id, pos = f && f.selectionStart;
+  if (sb && !sesion) { document.body.classList.add('login'); $('#nav').innerHTML = ''; $('#app').innerHTML = vLogin(ui.loginMsg); setTop('', false, true); return; }
+  document.body.classList.remove('login'); $('#nav').innerHTML = TABS.map(([k, l]) => `<button data-act="tab" data-v="${k}" class="${ui.tab === k ? 'on' : ''}">${ICON[k]}<span>${l}</span></button>`).join('');
+  $('#app').innerHTML = ui.tab === 'regatas' ? (ui.regata ? vRegata() : vRegatas())
+    : ui.tab === 'palistas' ? vPalistas() : ui.tab === 'botes' ? vBotes() : vDatos();
+  const reg = ui.tab === 'regatas' && ui.regata && db.regatas.find(x => x.id === ui.regata);
+  setTop(reg ? reg.nombre : TABS.find(t => t[0] === ui.tab)[1], !!reg, false);
+  if (estadoTxt[0]) setEstado(...estadoTxt);
+  if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} } }
+}
+
+/* ---------- Compartir botes según los horarios de la regata ---------- */
+// Lee el programa en Excel (una hoja por día) y se queda con las inscripciones de EMCA
+function leerPrograma(wb) {
+  const lista = [];
+  wb.SheetNames.forEach(dia => {
+    const hoja = wb.Sheets[dia], filas = {};
+    Object.keys(hoja).forEach(k => { const m = k.match(/^([A-C])(\d+)$/); if (m) (filas[m[2]] = filas[m[2]] || {})[m[1]] = String(hoja[k].v ?? '').trim(); });
+    let reg = null, hora = '', prueba = null;
+    Object.keys(filas).sort((a, b) => a - b).forEach(n => {
+      const f = filas[n], a = f.A || '';
+      let m = a.match(/Regata\s*N\S*\s*(\d+)\s+HR\s*(\d{1,2})[:.](\d{2})/i);
+      if (m) { reg = +m[1]; hora = m[2] + ':' + m[3]; prueba = null; return; }
+      m = !f.B && a.match(/^(K\s?[124]|C\s?[124]|430|SUP)\b.*?(\d+)\s*(KM|MTS|M)\b\s*(.*)$/i);
+      if (m) { prueba = { t: m[1] === '430' ? 'K 430' : m[1].replace(/\s/g, '').toUpperCase(), m: +m[2] * (m[3].toUpperCase() === 'KM' ? 1000 : 1), c: m[4].replace(/\s+/g, ' ').trim() }; return; }
+      if (reg && prueba && f.B && /EMCA/i.test(f.C || '')) lista.push({ d: dia, reg, h: hora, t: prueba.t, m: prueba.m, c: prueba.c, n: f.B, club: f.C });
+    });
+  });
+  return lista;
+}
+// Reparte los botes: nadie comparte en regatas seguidas y cada bote queda libre 30 minutos o más
+function repartirBotes(horarios) {
+  const lista = horarios.map(e => {
+    const p = e.h.split(':'), ini = +p[0] * 60 + +p[1];
+    return { ...e, ini, fin: ini + Math.round(e.m * 6 / 1000), chico: /INFANTIL|MENOR/i.test(e.c), sexo: /DAMAS/i.test(e.c) ? 'D' : /CABALLEROS/i.test(e.c) ? 'C' : 'M' };
+  });
+  const dias = [...new Set(lista.map(e => e.d))], tipos = [...new Set(lista.map(e => e.t))].sort((a, b) => ordenTipo(a) - ordenTipo(b));
+  const llevar = tipos.map(t => [t, Math.max(...dias.map(d => {
+    const botes = [];
+    lista.filter(e => e.t === t && e.d === d).sort((a, b) => a.ini - b.ini).forEach(e => {
+      const nota = b => { const u = b[b.length - 1]; return (u.chico === e.chico ? 10000 : 0) + (u.sexo === e.sexo ? 1000 : 0) + e.ini - u.fin; };
+      let b = botes.filter(x => { const u = x[x.length - 1]; return e.ini - u.fin >= 30 && e.reg - u.reg > 1; }).sort((x, y) => nota(y) - nota(x))[0];
+      if (!b) botes.push(b = []);
+      const u = b[b.length - 1];
+      if (u) { u.despues = e; e.antes = u; }
+      b.push(e); e.bote = e.t + ' nº ' + (botes.indexOf(b) + 1);
+    });
+    return botes.length;
+  }))]);
+  return { lista: lista.sort((a, b) => dias.indexOf(a.d) - dias.indexOf(b.d) || a.ini - b.ini), dias, llevar };
+}
+function listaPlan(plan) {
+  const q = norm(ui.qp).split(/\s+/).filter(Boolean);
+  const l = plan.lista.filter(e => (!ui.cplan || e.c === ui.cplan) && q.every(w => norm(e.n).includes(w)));
+  if (!l.length) return '<div class="card mut grande">No encontré a nadie con ese nombre.</div>';
+  return plan.dias.map(d => { const del = l.filter(e => e.d === d); return !del.length ? '' : '<div class="gt">' + esc(d) + '</div>' + del.map(e => '<div class="card turno"><div class="hora">' + e.h + ' <span>' + esc(e.bote) + '</span></div><div class="quien">' + esc(e.n) + '</div><div class="mut">' + esc(e.c.toLowerCase()) + ' · ' + e.m + ' m</div>' + (e.antes ? '<div class="pasa">⬅ Recibe el bote de: <b>' + esc(e.antes.n) + '</b> (corrió ' + e.antes.h + ')</div>' : '') + (e.despues ? '<div class="pasa">➡ Después lo usa: <b>' + esc(e.despues.n) + '</b> (' + e.despues.h + ')</div>' : '') + '</div>').join(''); }).join('');
+}
+const elegirExcel = (texto, clase) => '<label class="b ' + clase + ' full" style="text-align:center">' + texto + '<input type="file" accept=".xlsx,.xls" data-act="horarios" hidden></label>';
+function vPlan(r) {
+  const volver = '<button class="b g full" data-act="cerrar-plan">‹ Volver a la regata</button>';
+  if (!(r.horarios || []).length) return volver + '<div class="card grande"><b>Compartir botes</b><p>Para ver quién comparte cada bote hay que cargar <b>una sola vez</b> el Excel con los horarios de la regata.</p><p>1. Tocá el botón rojo.<br>2. Elegí el Excel de la regata.<br>3. Listo, queda guardado.</p></div>' + elegirExcel('📂 Elegir el Excel de horarios', '');
+  const plan = repartirBotes(r.horarios), cats = [...new Set(plan.lista.map(e => e.c))].sort();
+  return volver + '<div class="card grande"><b>Botes para llevar: ' + plan.llevar.reduce((s, x) => s + x[1], 0) + '</b><p>' + plan.llevar.map(x => esc(x[0]) + ': <b>' + x[1] + '</b>').join('<br>') + '</p></div>'
+    + '<input id="qp" class="srch grande" type="search" placeholder="🔍 Escribí un nombre" value="' + esc(ui.qp || '') + '" data-act="qp">'
+    + '<select class="srch grande" data-act="cplan"><option value="">Todas las categorías</option>' + cats.map(c => '<option ' + (ui.cplan === c ? 'selected' : '') + '>' + esc(c) + '</option>').join('') + '</select>'
+    + '<div id="turnos">' + listaPlan(plan) + '</div>'
+    + '<div class="gf">Revisá siempre la talla y el peso antes de compartir. Los botes propios, con permiso del dueño.</div>'
+    + elegirExcel('Cambiar el Excel de horarios', 'g');
+}
+/* ---------- Instrucciones ---------- */
+const PASOS = [
+  ['🚣 Entrar a una regata', 'Abajo tocá <b>Regatas</b> y después el nombre de la regata.'],
+  ['🔍 Buscar un palista', 'Tocá <b>Buscar palista</b> y escribí el apellido.'],
+  ['💰 Anotar quién va y quién pagó', 'Encendé <b>Va</b>. Después tocá <b>Debe</b>, <b>✓ Pagó</b> o <b>Asociación</b>.'],
+  ['🛶 En qué corre', 'En <b>Corre en</b> tocá K1, K2, K4 o K 430.'],
+  ['🚚 Trailer', 'Tocá <b>Trailer</b>. Encendé los botes que van. Con <b>Copiar la lista de botes</b> o <b>Copiar botes y quién los usa</b> podés pegarlo en WhatsApp.'],
+  ['👤 Quién usa el bote', 'En cada bote del trailer tocá <b>Anotar quién lo usa</b> y marcá los nombres.'],
+  ['🔧 Asiento e hincapié', 'En cada bote del trailer marcá si el asiento y el hincapié <b>van puestos</b> o <b>van aparte</b>.'],
+  ['📦 Camas del trailer', 'La <b>1 es arriba de todo</b> y la <b>4 abajo</b>. Tocá un <b>puntito</b> y elegí el bote que va ahí.'],
+  ['🤝 Compartir botes', 'Tocá <b>Compartir botes</b>. Escribí un nombre y vas a ver a qué hora corre, qué bote usa y a quién se lo pasa.'],
+  ['📶 Sin internet', 'La app funciona igual. Cuando vuelve internet se guarda sola. <b>No toques Cerrar sesión.</b>']
+];
+function dlgAyuda() {
+  $('#dlg').innerHTML = '<h2>Cómo usar la app</h2>' + PASOS.map(p => '<div class="grande" style="margin-bottom:16px"><b>' + p[0] + '</b><br>' + p[1] + '</div>').join('') + '<button class="b full" data-act="cerrar">Entendido</button>';
+  $('#dlg').showModal(); $('#dlg').scrollTop = 0;
+}
+
+function vRegatas() {
+  const l = [...db.regatas].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+  return `<button class="b g full grande" data-act="ayuda">❓ Cómo usar la app</button>
+  <button class="b full" data-act="reg-edit">+ Nueva regata</button>
+  ${l.length ? `<div class="group">${l.map(r => {
+    const van = db.palistas.filter(p => r.asis[p.id]?.va).length;
+    return '<button class="li" data-act="reg-abrir" data-id="' + r.id + '"><span class="ico">🚣</span><div style="flex:1"><div class="t"><b>' + esc(r.nombre) + '</b></div><div class="s">' + fmtFecha(r.fecha) + (r.lugar ? ' · ' + esc(r.lugar) : '') + ' · van ' + van + '</div></div><span class="chev"></span></button>';
+  }).join('')}</div>` : '<div class="card mut">Todavía no hay regatas. Creá la primera con “+ Nueva regata”.</div>'}
+  ${!db.palistas.length ? '<div class="card warn">Primero cargá la lista de palistas desde la pestaña “Palistas”.</div>' : ''}`;
+}
+
+const esAcomp = p => p.cat === 'ACOMPAÑANTES';
+function famKey(r, p) { const f = norm(p.familia); return f ? 'f:' + f : 'p:' + p.id; }
+
+const MENOR_CATS = ['PREINFANTILES', 'INFANTILES', 'MENORES'];
+// Menor = hasta la categoría Menores (incluida). De Cadete para arriba es mayor.
+const esMenor = (r, p) => MENOR_CATS.includes(p.cat);
+const montoInscDe = (r, p) => esMenor(r, p) ? (r.montoInscMen ?? r.montoInsc ?? 0) : (r.montoInsc || 0);
+const pruebasDe = (r, pid) => (r.pruebas || []).filter(x => (x.miembros || []).includes(pid));
+function textoPrueba(x, pid) {
+  const otros = (x.miembros || []).filter(m => m !== pid).map(palista).filter(Boolean).map(p => p.nombre).concat((x.externos || []).map(e => e.nombre + (e.club ? ' (' + e.club + ')' : '')));
+  return x.tipo + (x.prueba ? ' ' + x.prueba : '') + (otros.length ? ' · con ' + otros.join(', ') : '') + (bote(x.bote) ? ' · ' + bote(x.bote).nombre : '');
+}
+// botes que usan los que van a la regata, según las pruebas cargadas
+function botesEnUso(r) {
+  const m = {};
+  (r.pruebas || []).forEach(x => {
+    if (!x.bote || !bote(x.bote)) return;
+    const g = (x.miembros || []).map(palista).filter(p => p && (r.asis[p.id] || {}).va);
+    g.forEach(p => { m[x.bote] = m[x.bote] || []; if (!m[x.bote].includes(p)) m[x.bote].push(p); });
+  });
+  return m;
+}
+// botes que figuran en el trailer: los que se usan, más los que se agregaron a mano
+function trailerIds(r) {
+  const u = Object.keys(botesEnUso(r));
+  Object.keys(r.trailer || {}).forEach(id => { if (r.trailer[id] === true && bote(id) && !u.includes(id)) u.push(id); });
+  Object.keys(r.equipo || {}).forEach(id => { if (bote(id) && !u.includes(id) && Object.values(r.equipo[id].gente || {}).some(g => g.usa)) u.push(id); });
+  return u.sort((a, b) => (bote(a)?.nombre || "").localeCompare(bote(b)?.nombre || "", "es", { numeric: true, sensitivity: "base" }));
+}
+/* ---------- Quién usa cada bote y qué accesorios lleva ---------- */
+// Los que vienen de "Corre en" aparecen solos; además se puede anotar gente a mano desde el trailer
+function usanBote(r, id, uso) {
+  const gente = ((r.equipo || {})[id] || {}).gente || {};
+  const l = ((uso || botesEnUso(r))[id] || []).map(p => ({ p, fija: true, g: gente[p.id] || {} }));
+  Object.keys(gente).forEach(pid => { const p = palista(pid); if (p && gente[pid].usa && !l.some(x => x.p.id === pid)) l.push({ p, fija: false, g: gente[pid] }); });
+  return l;
+}
+function equipoDe(r, id) { r.equipo = r.equipo || {}; const e = (r.equipo[id] = r.equipo[id] || {}); e.gente = e.gente || {}; return e; }
+const quienes = l => l.map(x => x.p.nombre + ' ' + (x.p.apellido || '')).join(', ');
+const ACC = [['asiento', 'Asiento'], ['hincapie', 'Hincapié']];
+// true = va puesto en el bote, false = se carga aparte, sin dato = todavía no se anotó
+const accDe = (r, id) => (r.equipo || {})[id] || {};
+const marcasAcc = (r, id) => ACC.map(([k, n]) => { const v = accDe(r, id)[k]; return '<div class="' + (v === true ? 'ok' : v === false ? 'warn' : 'mut') + '">' + n + ': ' + (v === true ? 'va puesto' : v === false ? 'va aparte' : 'sin anotar') + '</div>'; }).join('');
+function tarjetaBote(r, id, uso) {
+  const b = bote(id), on = trailerOn(r, id), l = usanBote(r, id, uso), e = accDe(r, id), dueno = b.dueno !== 'club' && palista(b.duenoId);
+  const boton = (k, v, texto) => '<button class="' + (e[k] === v ? (v ? 'si' : 'ap') : '') + '" data-act="acc" data-b="' + id + '" data-k="' + k + '" data-v="' + (v ? 1 : 0) + '" aria-pressed="' + (e[k] === v) + '">' + texto + '</button>';
+  return '<div class="card botec" id="bote-' + id + '"><div class="cab"><div><b>' + esc(b.nombre) + '</b><div class="mut">' + esc(b.tipo || '') + ' · ' + (b.dueno === 'club' ? 'del club' : 'personal' + (dueno ? ' de ' + esc(dueno.nombre) : '')) + '</div></div><div class="va"><span>' + (on ? 'Va' : 'No va') + '</span><button class="sw ' + (on ? 'on' : '') + '" data-act="trailer" data-b="' + id + '" aria-label="Va en el trailer"></button></div></div>'
+    + '<div class="usa"><div class="tit">¿Quién lo usa?</div>'
+    + (l.length ? l.map(x => '<div class="nom">👤 ' + esc(x.p.nombre + ' ' + (x.p.apellido || '')) + (x.fija ? '' : '<button class="link" data-act="quien-quitar" data-b="' + id + '" data-p="' + x.p.id + '">Quitar</button>') + '</div>').join('') : '<div class="mut">Todavía no anotaste a nadie.</div>')
+    + '<button class="b g full" style="margin:8px 0 0" data-act="quien" data-b="' + id + '">' + (l.length ? '👤 Agregar o cambiar' : '👤 Anotar quién lo usa') + '</button></div>'
+    + (on ? '<div class="usa"><div class="tit">¿Cómo van el asiento y el hincapié?</div>' + ACC.map(([k, n]) => '<div class="acc"><span>' + n + '</span>' + boton(k, true, 'Va puesto') + boton(k, false, 'Va aparte') + '</div>').join('') + '</div>' : '')
+    + '</div>';
+}
+function dlgQuien(id) {
+  const r = db.regatas.find(x => x.id === ui.regata), ya = usanBote(r, id), va = p => !!(r.asis[p.id] || {}).va;
+  const l = ordenPalistas(db.palistas).filter(p => !esAcomp(p)).sort((a, b) => va(b) - va(a));
+  $('#dlg').innerHTML = '<h2>¿Quién usa ' + esc(bote(id).nombre) + '?</h2><input id="qq" class="srch grande" type="search" placeholder="🔍 Escribí un nombre">'
+    + '<div class="mlist" style="max-height:45vh">' + l.map(p => { const x = ya.find(y => y.p.id === p.id); return '<label class="elige" data-n="' + esc(norm(p.nombre + ' ' + p.apellido + ' ' + p.nombre)) + '"><input type="checkbox" class="qu" value="' + p.id + '" ' + (x ? 'checked' : '') + (x && x.fija ? ' disabled' : '') + '><span>' + esc(nombre(p)) + (va(p) ? ' <i>va</i>' : '') + '</span></label>'; }).join('') + '</div>'
+    + '<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="b g" data-act="cerrar">Cancelar</button><button class="b" data-act="quien-guardar" data-b="' + id + '">Guardar</button></div>';
+  $('#dlg').showModal();
+}
+
+function vRegata() {
+  const r = db.regatas.find(x => x.id === ui.regata); if (!r) { ui.regata = null; return vRegatas(); }
+  if (ui.plan) return vPlan(r);
+  const A = id => r.asis[id] || {};
+  const van = db.palistas.filter(p => A(p.id).va);
+  const pagan = van.filter(p => !esAcomp(p));
+  const suma = l => l.reduce((s, p) => s + montoInscDe(r, p), 0);
+  // inscripción + seguro: pagó (true), paga la asociación ('asoc') o debe (vacío)
+  const iPago = pagan.filter(p => A(p.id).insc === true), iAsoc = pagan.filter(p => A(p.id).insc === 'asoc'), iCobrar = pagan.filter(p => A(p.id).insc !== 'asoc');
+  // nafta: una por familia
+  const fams = {}; pagan.forEach(p => { (fams[famKey(r, p)] = fams[famKey(r, p)] || []).push(p); });
+  const estFam = l => l.map(p => A(p.id).nafta).find(Boolean);
+  const fl = Object.values(fams).map(estFam);
+  const famPag = fl.filter(v => v === true).length, famAsoc = fl.filter(v => v === 'asoc').length, famTot = fl.length;
+  const mN = r.montoNafta || 0;
+  const micro = van.filter(p => A(p.id).viaje === 'micro').length, part = van.filter(p => A(p.id).viaje === 'particular').length;
+  const uso = botesEnUso(r), tIds = trailerIds(r), enTrailer = tIds.filter(id => trailerOn(r, id));
+  const debe = p => { const a = A(p.id); return a.va && !esAcomp(p) && (!a.insc || !a.nafta); };
+  const q = norm(ui.q);
+  const vis = ordenPalistas(db.palistas).filter(p => (!ui.cat || p.cat === ui.cat) && (ui.filtro === 'van' ? A(p.id).va : ui.filtro === 'deben' ? debe(p) : true) && (!q || norm(p.apellido + ' ' + p.nombre).includes(q) || norm(p.nombre + ' ' + p.apellido).includes(q)));
+  const nAcomp = van.length - pagan.length, deben = van.filter(debe).length, sinElegir = van.length - micro - part;
+  const prog = (t, hechos, tot, cobrado, total, asocN, asocMonto) => {
+    const pct = tot ? Math.round(hechos * 100 / tot) : 0, ok = tot > 0 && hechos === tot;
+    return `<div class="tile"><div class="k">${t}</div><div class="n ${ok ? 'ok' : (tot ? 'bad' : '')}">${tot ? tot - hechos : 0}<small> deben</small></div><div class="bar"><i class="${ok ? 'full' : ''}" style="width:${pct}%"></i></div><div class="s">${ok ? '✓ Todo cobrado' : money(cobrado) + ' de ' + money(total)}${asocN ? '<br>La asociación paga ' + money(asocMonto) + ' (' + asocN + ')' : ''}</div></div>`;
+  };
+  // resumen de pagos: todo lo que se debe por los que van, lo cobrado, lo que pone la asociación y lo que falta
+  const totI = suma(pagan), asoI = suma(iAsoc), cobI = suma(iPago), falI = suma(iCobrar) - cobI;
+
+  const nCobrar = famTot - famAsoc, totN = famTot * mN, asoN = famAsoc * mN, cobN = famPag * mN, falN = (nCobrar - famPag) * mN;
+  const fila = (t, s, v, cls) => `<div class="li"><div><div class="t">${t}</div>${s ? `<div class="s">${s}</div>` : ''}</div><div class="v ${cls || ''}">${v}</div></div>`;
+  let lista = '', last = null;
+  for (const p of vis) {
+    if (p.cat !== last) { lista += `<div class="gt"><i class="dot" style="background:${catColor(p.cat)}"></i>${esc(p.cat || 'Sin categoría')}</div>`; last = p.cat; }
+    const a = A(p.id), on = !!a.va;
+    const pago = (w, label, valor, extra) => `<div class="payrow"><div class="paylbl">${label}${extra ? ` <span class="mut">${extra}</span>` : ''}</div><div class="seg pseg"><button class="${!valor ? 'sel debe' : ''}" data-act="pago" data-w="${w}" data-s="debe" data-p="${p.id}">Debe</button><button class="${valor === true ? 'sel pago' : ''}" data-act="pago" data-w="${w}" data-s="pago" data-p="${p.id}">✓ Pagó</button><button class="${valor === 'asoc' ? 'sel asoc' : ''}" data-act="pago" data-w="${w}" data-s="asoc" data-p="${p.id}">Asociación</button></div>${valor === 'asoc' ? '<div class="mut" style="font-size:14px;margin-top:4px">Lo paga la asociación</div>' : ''}</div>`;
+    const pr = pruebasDe(r, p.id);
+    lista += `<div class="pc ${on ? 'on' : ''}"><div class="ph"><span class="av" style="background:${catColor(p.cat)}">${ini(p)}</span><div class="who"><div class="pn">${esc(p.nombre)} ${esc(p.apellido)}</div>${esAcomp(p) ? '' : `<button class="link fam" data-act="fam-edit" data-p="${p.id}">👪 ${p.familia ? 'Familia ' + esc(p.familia) : 'Poner en una familia'}</button>`}</div>
+      <div class="row" style="flex-wrap:nowrap;gap:0"><span class="vt ${on ? 'on' : ''}">${on ? 'Va' : 'No va'}</span><button class="sw ${on ? 'on' : ''}" data-act="va" data-p="${p.id}" aria-label="Va a la regata"></button></div></div>
+      ${on ? `<div class="det">
+        ${esAcomp(p) ? '' : pago('insc', 'Inscripción + seguro', a.insc, money(montoInscDe(r, p)) + (esMenor(r, p) ? ' · menor' : ' · mayor')) + pago('nafta', 'Nafta', a.nafta, p.familia ? 'una por familia' : '')}
+        ${esAcomp(p) ? '' : `<div class="corre"><div class="paylbl">Corre en <span class="mut">(podés elegir varios)</span></div><div class="tchips">${['K1', 'K2', 'K4', 'K 430'].map(t => `<button class="tchip ${pr.some(x => x.tipo === t) ? 'on' : ''}" data-act="prueba-nueva" data-p="${p.id}" data-t="${t}">${pr.some(x => x.tipo === t) ? '✓ ' : '+ '}${t}</button>`).join('')}<button class="tchip" data-act="prueba-nueva" data-p="${p.id}" data-t="Otro">+ Otro</button></div>${pr.map(x => `<button class="pchip" data-act="prueba-edit" data-id="${x.id}">${esc(textoPrueba(x, p.id))}</button>`).join('') || ''}</div>`}
+        <div class="seg" style="margin-top:12px"><button class="${a.viaje === 'micro' ? 'sel' : ''}" data-act="viaje-set" data-p="${p.id}" data-v="micro">🚌 Micro</button><button class="${a.viaje === 'particular' ? 'sel' : ''}" data-act="viaje-set" data-p="${p.id}" data-v="particular">🚗 Particular</button></div>
+      </div>` : ''}</div>`;
+  }
+  const filt = (k, l) => `<button class="${ui.filtro === k ? 'sel' : ''}" data-act="filtro" data-v="${k}">${l}</button>`;
+  return `<div class="mut" style="margin:-4px 0 14px">${fmtFecha(r.fecha)}${r.lugar ? ' · ' + esc(r.lugar) : ''}</div>
+  <div class="atajos"><button data-act="ir-buscar"><i>🔍</i>Buscar palista</button><button data-act="ir-trailer"><i>🚚</i>Trailer</button><button data-act="ver-plan"><i>🤝</i>Compartir botes</button><button data-act="ayuda"><i>❓</i>Cómo se usa</button></div>
+  <div class="tiles">
+    <div class="tile hero"><div class="k">Van</div><div class="n">${van.length}</div><div class="s">${nAcomp ? 'incluye ' + nAcomp + ' acompañante' + (nAcomp === 1 ? '' : 's') + ' que no paga' + (nAcomp === 1 ? '' : 'n') : 'a la regata'}</div></div>
+    <div class="tile"><div class="k">Viaje</div><div class="n2">🚌 ${micro} · 🚗 ${part}</div><div class="s">${sinElegir ? '<span class="warn">' + sinElegir + ' sin elegir</span>' : 'todos definidos'}</div></div>
+    ${prog('Inscripción + seguro', iPago.length, iCobrar.length, suma(iPago), suma(iCobrar), iAsoc.length, suma(iAsoc))}
+    ${prog('Nafta', famPag, famTot - famAsoc, famPag * mN, (famTot - famAsoc) * mN, famAsoc, famAsoc * mN)}
+  </div>
+  <div class="gt">Resumen de inscripción + seguro</div>
+  <div class="group">
+    ${fila('Total de inscripción + seguro', pagan.length + ' palista' + (pagan.length === 1 ? '' : 's') + ' que pagan', money(totI))}
+    ${fila('Ya cobrado', iPago.length + ' palista' + (iPago.length === 1 ? '' : 's'), money(cobI), 'ok')}
+    ${iAsoc.length ? fila('Lo paga la asociación', iAsoc.length + ' palista' + (iAsoc.length === 1 ? '' : 's'), money(asoI)) : ''}
+    ${fila('Falta cobrar', (iCobrar.length - iPago.length) + ' palista' + (iCobrar.length - iPago.length === 1 ? '' : 's'), money(falI), falI > 0 ? 'bad' : 'ok')}
+  </div>
+  <div class="gt">Resumen de nafta</div>
+  <div class="group">
+    ${fila('Total de nafta', famTot + ' nafta' + (famTot === 1 ? '' : 's') + ' (una por familia)', money(totN))}
+    ${fila('Ya cobrado', famPag + ' nafta' + (famPag === 1 ? '' : 's') + ' pagada' + (famPag === 1 ? '' : 's'), money(cobN), 'ok')}
+    ${famAsoc ? fila('Lo paga la asociación', famAsoc + ' nafta' + (famAsoc === 1 ? '' : 's'), money(asoN)) : ''}
+    ${fila('Falta cobrar', (nCobrar - famPag) + ' nafta' + (nCobrar - famPag === 1 ? '' : 's') + ' por pagar', money(falN), falN > 0 ? 'bad' : 'ok')}
+  </div>
+  <button class="b ${r.confirmada ? 'g' : ''} full" data-act="confirmar-lista">${r.confirmada ? '✓ Lista confirmada · tocá para reabrir' : 'Confirmar lista de los que van'}</button>
+  <div class="gf" style="margin-top:-2px">${r.confirmada ? 'Confirmada el ' + fmtFecha(r.confirmadaFecha) + '. Si sumás o sacás a alguien, el total se actualiza igual.' : 'Mientras no la confirmes, el total es provisorio y cambia al sumar o sacar palistas.'}</div>
+  <button class="b g full" data-act="reg-edit" data-id="${r.id}">Editar fecha y montos</button>
+  ${dondePagar()}
+  ${organizador(r)}
+  <div class="gt" id="trailer">Trailer</div>
+  ${tIds.length ? `<div>${tIds.map(id => tarjetaBote(r, id, uso)).join('')}</div>
+    <div class="gf" style="font-size:16px"><b>${enTrailer.length}</b> bote${enTrailer.length === 1 ? '' : 's'} en el trailer${r.trailerMax ? ` (entran ${r.trailerMax}) ${enTrailer.length > r.trailerMax ? '<span class="bad">· ¡se pasa por ' + (enTrailer.length - r.trailerMax) + '!</span>' : '<span class="ok">· entra</span>'}` : ''}</div>`
+    : '<div class="gf" style="margin-top:0">Los botes que usen los que van aparecen acá. También podés agregar los del equipo a mano.</div>'}
+  ${enTrailer.length ? '<button class="b full" data-act="copiar" data-t="botes">Copiar la lista de botes</button>' : ''}
+  ${tIds.length ? '<button class="b g full" data-act="copiar" data-t="trailer">Copiar botes y quién los usa</button>' : ''}
+  <button class="b g full" data-act="trailer-add">+ Agregar un bote al trailer</button>
+  ${vCamas(r)}
+  <div id="pal">
+  <div class="gt">Palistas</div>
+  <div class="busca">
+    <input id="q" class="srch" type="search" placeholder="Buscar un palista" value="${esc(ui.q)}" data-act="q">
+    <select class="srch" data-act="cat" aria-label="Categoría"><option value="">Categoría</option>${CATS.map(c => `<option ${ui.cat === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+    <div class="seg">${filt('todos', 'Todos')}${filt('van', 'Los que van')}${filt('deben', 'Deben' + (deben ? ' (' + deben + ')' : ''))}</div>
+  </div>
+  <div id="res">${lista || '<div class="card mut">No hay nadie para mostrar.</div>'}</div>
+  </div>
+  <button class="irbusca" data-act="ir-buscar">🔍 Buscar palista</button>
+  ${listadoVan(r)}
+  <button class="b full" data-act="acomp-nuevo" style="margin-top:14px">+ Agregar un acompañante</button>
+  <button class="b g full" data-act="exportar-reg" data-id="${r.id}">Descargar esta regata en Excel</button>`;
+}
+
+function trailerOn(r, id) { const t = (r.trailer || {})[id]; return t === undefined ? (bote(id)?.dueno === 'club') : t; }
+
+function vPalistas() {
+  const q = norm(ui.q);
+  const l = ordenPalistas(db.palistas).filter(p => (!ui.cat || p.cat === ui.cat) && (!q || norm(p.apellido + ' ' + p.nombre).includes(q) || (p.dni || '').includes(q)));
+  const grupos = []; l.forEach(p => { let g = grupos[grupos.length - 1]; if (!g || g.cat !== p.cat) { g = { cat: p.cat, items: [] }; grupos.push(g); } g.items.push(p); });
+  return `<div class="row" style="margin-bottom:12px"><label class="b" style="flex:1;margin:0;text-transform:none;font-size:18px;letter-spacing:0;color:#fff">Importar Excel<input type="file" accept=".xlsx,.xls" data-act="import" hidden></label><button class="b g" style="flex:1" data-act="pal-edit">+ Agregar</button></div>
+  <input id="q" class="srch" placeholder="Buscar por nombre o DNI" value="${esc(ui.q)}" data-act="q">
+  <select class="srch" data-act="cat"><option value="">Todas las categorías (${db.palistas.length})</option>${CATS.map(c => `<option ${ui.cat === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+  ${grupos.length ? grupos.map(g => `<div class="gt"><i class="dot" style="background:${catColor(g.cat)}"></i>${esc(g.cat || 'Sin categoría')}</div><div class="group">${g.items.map(p => '<button class="li" data-act="pal-edit" data-id="' + p.id + '"><span class="av" style="background:' + catColor(p.cat) + '">' + esc(ini(p)) + '</span><div style="flex:1"><div class="t">' + esc(nombre(p)) + '</div><div class="s">DNI ' + esc(p.dni || '—') + ' · ' + (p.nac ? fmtFecha(p.nac) : '<span class="warn">falta nacimiento</span>') + (p.familia ? ' · 👪 ' + esc(p.familia) : '') + '</div></div><span class="chev"></span></button>').join('')}</div>`).join('') : '<div class="card mut">Todavía no hay palistas. Usá “Importar Excel” con la lista de EMCA.</div>'}`;
+}
+
+function vBotes() {
+  return `<button class="b full" data-act="bote-edit">+ Agregar bote</button>
+  ${db.botes.length ? `<div class="group">${botesOrd().map(b => '<button class="li" data-act="bote-edit" data-id="' + b.id + '"><div><div class="t"><b>' + esc(b.nombre) + '</b> <span class="mut">' + esc(b.tipo || '') + '</span></div><div class="s">' + (b.dueno === 'club' ? 'Del club' : 'Personal' + (palista(b.duenoId) ? ' · ' + esc(nombre(palista(b.duenoId))) : '')) + '</div></div><span class="chev"></span></button>').join('')}</div>` : '<div class="card mut">Cargá acá los botes del club y los personales. Después elegís cuál usa cada palista en cada regata.</div>'}`;
+}
+
+function vDatos() {
+  return `<div class="gt">Nuestro club</div>
+  <div class="group"><button class="li" data-act="club-edit"><div><div class="t">Datos de EMCA y dónde pagan los palistas</div><div class="s">${esc((db.club && (db.club.alias || db.club.nombre)) || 'Todavía no cargaste nada')}</div></div><span class="chev"></span></button></div>
+  <div class="gt">Tus datos</div>
+  <div class="group">
+   <button class="li" data-act="exportar-todo"><div><div class="t">Pasar todo a Excel</div><div class="s">Una hoja por regata, con quién va, quién pagó y los botes</div></div><span class="chev"></span></button>
+   <button class="li" data-act="backup"><div><div class="t">Guardar una copia de seguridad</div><div class="s">Baja un archivo con todo. Sirve por si algo sale mal</div></div><span class="chev"></span></button>
+   <label class="li" style="cursor:pointer"><div><div class="t">Recuperar una copia</div><div class="s">Solo si hace falta volver atrás: reemplaza todo lo actual</div></div><span class="chev"></span><input type="file" accept=".json" data-act="restore" hidden></label>
+  </div>
+  <div class="gf">${sb ? 'Todo lo que marcás se guarda solo en internet y se ve igual en la tablet y en el celular.' : 'Los datos se guardan solo en este navegador.'}</div>
+  ${sb ? `<div class="gt">Cuenta</div><div class="group"><div class="li"><div><div class="t">Sesión iniciada</div><div class="s">${esc(sesion?.user?.email || '')}</div></div></div><button class="li" data-act="logout" style="color:var(--bad)"><div class="t">Cerrar sesión</div></button></div>` : ''}`;
+}
+
+/* ---------- Diálogos ---------- */
+function dlgRegata(id) {
+  const r = id ? db.regatas.find(x => x.id === id) : { nombre: '', fecha: '', lugar: '', montoInsc: '', montoInscMen: '', montoNafta: '', trailerMax: '' };
+  $('#dlg').innerHTML = `<h2>${id ? 'Editar' : 'Nueva'} regata</h2>
+   <label>Nombre</label><input id="f-nombre" value="${esc(r.nombre)}" style="width:100%">
+   <div class="grid2"><div><label>Fecha</label><input id="f-fecha" type="date" value="${esc(r.fecha)}" style="width:100%"></div><div><label>Lugar</label><input id="f-lugar" value="${esc(r.lugar)}" style="width:100%"></div></div>
+   <div class="grid2"><div><label>Inscripción + seguro MAYORES</label><input id="f-insc" type="number" inputmode="numeric" value="${esc(r.montoInsc)}" style="width:100%"></div>
+   <div><label>Inscripción + seguro MENORES</label><input id="f-insc-men" type="number" inputmode="numeric" value="${esc(r.montoInscMen ?? r.montoInsc)}" style="width:100%"></div></div>
+   <div class="mut" style="font-size:13px;margin-top:4px">Menor = de Pre-infantil hasta Menores (incluida). De Cadete para arriba es mayor. El valor de la nafta es el mismo para todos.</div>
+   <label>Nafta (por palista o familia)</label><input id="f-naf" type="number" inputmode="numeric" value="${esc(r.montoNafta)}" style="width:100%">
+   <label>Máximo de botes en el trailer (opcional)</label><input id="f-max" type="number" inputmode="numeric" value="${esc(r.trailerMax)}" style="width:100%">
+   <div class="row" style="justify-content:space-between;margin-top:14px">${id ? `<button class="b r" data-act="reg-borrar" data-id="${id}">Borrar</button>` : '<span></span>'}<div class="row"><button class="b g" data-act="cerrar">Cancelar</button><button class="b" data-act="reg-guardar" data-id="${id || ''}">Guardar</button></div></div>`;
+  $('#dlg').showModal();
+}
+function dlgPalista(id) {
+  const p = id ? palista(id) : { apellido: '', nombre: '', dni: '', cuil: '', nac: '', cat: 'SENIOR', familia: '', tel: '' };
+  $('#dlg').innerHTML = `<h2>${id ? 'Editar' : 'Nuevo'} palista</h2>
+   <div class="grid2"><div><label>Apellido</label><input id="f-ape" value="${esc(p.apellido)}" style="width:100%"></div><div><label>Nombre</label><input id="f-nom" value="${esc(p.nombre)}" style="width:100%"></div>
+   <div><label>DNI</label><input id="f-dni" inputmode="numeric" value="${esc(p.dni)}" style="width:100%"></div><div><label>CUIL</label><input id="f-cuil" inputmode="numeric" value="${esc(p.cuil)}" style="width:100%"></div>
+   <div><label>Nacimiento</label><input id="f-nac" type="date" value="${esc(p.nac)}" style="width:100%"></div><div><label>Categoría</label><select id="f-cat" style="width:100%">${CATS.map(c => `<option ${p.cat === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div></div>
+   <label>Familia (el mismo nombre para hermanos y familiares: pagan una sola nafta)</label><input id="f-fam" list="lista-fam" value="${esc(p.familia)}" style="width:100%"><datalist id="lista-fam">${familias().map(f => `<option value="${esc(f)}">`).join('')}</datalist>
+   <label>Teléfono</label><input id="f-tel" inputmode="tel" value="${esc(p.tel)}" style="width:100%">
+   <div class="row" style="justify-content:space-between;margin-top:14px">${id ? `<button class="b r" data-act="pal-borrar" data-id="${id}">Borrar</button>` : '<span></span>'}<div class="row"><button class="b g" data-act="cerrar">Cancelar</button><button class="b" data-act="pal-guardar" data-id="${id || ''}">Guardar</button></div></div>`;
+  $('#dlg').showModal();
+}
+function dlgBote(id) {
+  const b = id ? bote(id) : { nombre: '', tipo: 'K1', dueno: 'club', duenoId: '' };
+  const ord = [...db.palistas].sort((a, c) => nombre(a).localeCompare(nombre(c)));
+  $('#dlg').innerHTML = `<h2>${id ? 'Editar' : 'Nuevo'} bote</h2>
+   <label>Nombre (como lo reconocen)</label><input id="f-bn" value="${esc(b.nombre)}" style="width:100%">
+   <label>Tipo</label><select id="f-bt" style="width:100%">${['K1', 'K2', 'K4', 'K 430', 'C1', 'C2', 'C4', 'Otro'].map(t => `<option ${b.tipo === t ? 'selected' : ''}>${t}</option>`).join('')}</select>
+   <label>De quién es</label><select id="f-bd" style="width:100%"><option value="club" ${b.dueno === 'club' ? 'selected' : ''}>Del club</option><option value="personal" ${b.dueno === 'personal' ? 'selected' : ''}>Personal</option></select>
+   <label>Si es personal, de quién</label><select id="f-bo" style="width:100%"><option value="">—</option>${ord.map(p => `<option value="${p.id}" ${b.duenoId === p.id ? 'selected' : ''}>${esc(nombre(p))}</option>`).join('')}</select>
+   <div class="row" style="justify-content:space-between;margin-top:14px">${id ? `<button class="b r" data-act="bote-borrar" data-id="${id}">Borrar</button>` : '<span></span>'}<div class="row"><button class="b g" data-act="cerrar">Cancelar</button><button class="b" data-act="bote-guardar" data-id="${id || ''}">Guardar</button></div></div>`;
+  $('#dlg').showModal();
+}
+const DISTANCIAS = ['200 m', '500 m', '1000 m', '2000 m', '3000 m', '5000 m', '12 km', '16 km', '24 km', '30 km'];
+const TIPOS_PRUEBA =['K1', 'K2', 'K4', 'K 430', 'C1', 'C2', 'C4', 'Otro'];
+function dlgPrueba(id, pid, tipo) {
+  const r = db.regatas.find(x => x.id === ui.regata);
+  const x = id ? (r.pruebas || []).find(y => y.id === id) : { tipo: tipo || 'K1', prueba: '', miembros: pid ? [pid] : [], bote: '' };
+  const van = db.palistas.filter(p => (r.asis[p.id] || {}).va && !esAcomp(p)).sort((a, c) => nombre(a).localeCompare(nombre(c)));
+  const solo = ['K1', 'C1', 'K 430'].includes(x.tipo);
+  $('#dlg').innerHTML = `<h2>${id ? 'Editar' : 'Agregar'}: en qué corre</h2>
+   <label>Tipo de bote</label><select id="f-pt" data-act="p-tipo" style="width:100%">${TIPOS_PRUEBA.map(t => `<option ${x.tipo === t ? 'selected' : ''}>${t}</option>`).join('')}</select>
+   <label>Distancia que corre</label><select id="f-pr" style="width:100%"><option value="">— Todavía no sé —</option>${(DISTANCIAS.includes(x.prueba) || !x.prueba ? DISTANCIAS : [...DISTANCIAS, x.prueba]).map(d => `<option ${x.prueba === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select>
+   <div id="p-miembros" style="display:${solo ? 'none' : 'block'}"><label>Con quién (marcá a todos los que van en el bote, incluido este palista)</label>
+    <div class="mlist">${van.length ? van.map(p => `<label class="mrow"><input type="checkbox" class="mi" value="${p.id}" ${(x.miembros || []).includes(p.id) ? 'checked' : ''}><span>${esc(nombre(p))}</span></label>`).join('') : '<div class="mut" style="padding:12px">Primero marcá quiénes van a la regata.</div>'}</div>
+    <div class="mut" style="font-size:13px;margin-top:4px">K2 son 2 palistas y K4 son 4. Aparece en la ficha de cada integrante.</div>
+    <label>Compañero de otro club (nombre y apellido)</label>
+    ${[0, 1, 2].map(i => { const e = (x.externos || [])[i] || {}; return `<div class="grid2 extrow"><input class="ex-n" placeholder="Nombre y apellido" value="${esc(e.nombre || '')}"><input class="ex-c" placeholder="Club" value="${esc(e.club || '')}"></div>`; }).join('')}
+    <div class="mut" style="font-size:13px;margin-top:4px">Solo si en el bote va alguien de otro club. En K2 va uno; en K4 hasta tres.</div></div>
+   <label>Bote que usan</label><select id="f-pb" style="width:100%"><option value="">— Todavía no sé —</option>${botesOrd().map(b => `<option value="${b.id}" ${x.bote === b.id ? 'selected' : ''}>${esc(b.nombre)} (${esc(b.tipo || '')} · ${b.dueno === 'club' ? 'club' : 'personal'})</option>`).join('')}</select>
+   <div class="row" style="justify-content:space-between;margin-top:14px">${id ? `<button class="b r" data-act="prueba-borrar" data-id="${id}">Borrar</button>` : '<span></span>'}<div class="row"><button class="b g" data-act="cerrar">Cancelar</button><button class="b" data-act="prueba-guardar" data-id="${id || ''}" data-p="${pid || ''}">Guardar</button></div></div>`;
+  $('#dlg').showModal();
+}
+function dlgTrailer() {
+  const r = db.regatas.find(x => x.id === ui.regata);
+  const ya = trailerIds(r), libres = botesOrd().filter(b => !ya.includes(b.id));
+  $('#dlg').innerHTML = `<h2>Agregar un bote al trailer</h2>
+   ${!db.botes.length ? '<p class="mut">Todavía no cargaste botes. Andá a la pestaña <b>Botes</b> y agregalos primero.</p>' : !libres.length ? '<p class="mut">Todos los botes ya están en la lista del trailer.</p>' : `<p class="mut" style="margin-top:0">Elegí un bote del equipo para llevar, aunque todavía no lo use nadie.</p><label>Bote</label><select id="f-tb" style="width:100%">${libres.map(b => `<option value="${b.id}">${esc(b.nombre)} (${esc(b.tipo || '')} · ${b.dueno === 'club' ? 'club' : 'personal'})</option>`).join('')}</select>`}
+   <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="b g" data-act="cerrar">Cancelar</button>${libres.length ? '<button class="b" data-act="trailer-guardar">Agregar</button>' : ''}</div>`;
+  $('#dlg').showModal();
+}
+/* ---------- Datos del club, dónde pagar y listado de los que van ---------- */
+function toast(m) { const t = document.getElementById('toast'); if (!t) return; t.textContent = m; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1800); }
+async function copiar(txt) {
+  try { await navigator.clipboard.writeText(txt); }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (x) {} ta.remove(); }
+  toast('Copiado ✓');
+}
+
+function dondePagar() {
+  const c = db.club || {};
+  if (!(c.alias || c.cbu || c.titular || c.banco)) return `<div class="gt">Dónde pagan los palistas</div><button class="b g full" data-act="club-edit">Cargar los datos de EMCA y dónde pagan los palistas</button>`;
+  const fila = (t, v, copiable) => v ? `<div class="li"><div style="flex:1;min-width:0"><div class="s">${t}</div><div class="t" style="overflow-wrap:anywhere"><b>${esc(v)}</b></div></div>${copiable ? `<button class="link" data-act="copiar" data-t="${copiable}">Copiar</button>` : ''}</div>` : '';
+  return `<div class="gt">Dónde pagan los palistas${c.nombre ? ' · ' + esc(c.nombre) : ''}</div>
+  <div class="group">${fila('Titular', c.titular)}${fila('Banco o billetera', c.banco)}${fila('Alias', c.alias, 'alias')}${fila('CBU / CVU', c.cbu, 'cbu')}${c.notas ? `<div class="li"><div class="s" style="font-size:15px">${esc(c.notas)}</div></div>` : ''}</div>
+  <button class="b full" data-act="copiar" data-t="pago">Copiar el mensaje para las familias</button>
+  <button class="b g full" data-act="club-edit">Editar datos del club</button>`;
+}
+
+function mensajePago(r) {
+  const c = db.club || {};
+  const L = [(c.nombre || 'EMCA') + ' · ' + r.nombre + (r.fecha ? ' (' + fmtFecha(r.fecha) + ')' : '')];
+  L.push('Inscripción + seguro: mayores ' + money(r.montoInsc || 0) + ' · menores ' + money(r.montoInscMen ?? r.montoInsc ?? 0));
+  if (r.montoNafta) L.push('Nafta: ' + money(r.montoNafta) + ' (una por familia)');
+  L.push('');
+  L.push('Datos para pagar:');
+  if (c.titular) L.push('Titular: ' + c.titular);
+  if (c.banco) L.push('Banco: ' + c.banco);
+  if (c.alias) L.push('Alias: ' + c.alias);
+  if (c.cbu) L.push('CBU/CVU: ' + c.cbu);
+  if (c.notas) L.push(c.notas);
+  return L.join('\n');
+}
+
+function vanOrdenados(r) {
+  return db.palistas.filter(p => (r.asis[p.id] || {}).va).sort((a, b) => (CATS.indexOf(a.cat) - CATS.indexOf(b.cat)) || nombre(a).localeCompare(nombre(b), 'es'));
+}
+const correEn = (r, p) => pruebasDe(r, p.id).map(x => x.tipo + (x.prueba ? ' ' + x.prueba : '')).join(', ');
+
+function listadoVan(r) {
+  const van = vanOrdenados(r);
+  if (!van.length) return '';
+  const filas = van.map(p => {
+    const a = r.asis[p.id] || {};
+    const viaje = a.viaje === 'micro' ? '🚌' : a.viaje === 'particular' ? '🚗' : '';
+    const estado = esAcomp(p) ? '<span class="mut">Acompañante</span>' : (a.insc && a.nafta ? '<span class="ok" style="font-weight:700">✓ Al día</span>' : '<span class="bad" style="font-weight:700">Debe</span>');
+    return `<div class="li"><div style="flex:1;min-width:0"><div class="t"><b>${esc(nombre(p))}</b> <span class="mut" style="font-size:13px">${esc(p.cat || '')}</span></div><div class="s">${esc(correEn(r, p) || 'Sin pruebas cargadas')} ${viaje}</div></div><div>${estado}</div></div>`;
+  }).join('');
+  return `<div class="gt">Los que van (${van.length})</div><div class="group">${filas}</div><button class="b g full" data-act="copiar" data-t="lista">Copiar el listado</button>`;
+}
+
+function textoLista(r) {
+  const van = vanOrdenados(r), L = [r.nombre + (r.fecha ? ' · ' + fmtFecha(r.fecha) : '') + (r.lugar ? ' · ' + r.lugar : ''), 'Van ' + van.length, ''];
+  let cat = null;
+  van.forEach(p => {
+    if (p.cat !== cat) { if (cat !== null) L.push(''); L.push(p.cat || 'Sin categoría'); cat = p.cat; }
+    const c = correEn(r, p);
+    L.push('- ' + nombre(p) + (c ? ' — ' + c : ''));
+  });
+  return L.join('\n');
+}
+
+function dlgClub() {
+  const c = db.club || {};
+  const f = (id, label, v, ph) => `<label>${label}</label><input id="${id}" value="${esc(v || '')}" placeholder="${esc(ph || '')}" style="width:100%">`;
+  $('#dlg').innerHTML = `<h2>Datos de EMCA (nuestro club)</h2>
+   ${f('c-nombre', 'Nombre del club', c.nombre, 'Escuela Municipal de Canotaje Avellaneda')}
+   <div class="grid2"><div>${f('c-cuit', 'CUIT', c.cuit)}</div><div>${f('c-tel', 'Teléfono', c.tel)}</div></div>
+   ${f('c-email', 'Email', c.email)}${f('c-dir', 'Dirección', c.direccion)}
+   <h2 style="margin-top:18px">Dónde pagan los palistas</h2><div class="mut" style="font-size:14px;margin-bottom:4px">La cuenta de EMCA a la que transfieren las familias.</div>
+   ${f('c-titular', 'Titular de la cuenta', c.titular)}${f('c-banco', 'Banco o billetera', c.banco)}
+   <div class="grid2"><div>${f('c-alias', 'Alias', c.alias)}</div><div>${f('c-cbu', 'CBU / CVU', c.cbu)}</div></div>
+   ${f('c-notas', 'Aclaración para las familias (opcional)', c.notas, 'Ej: mandar el comprobante al WhatsApp del club')}
+   <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="b g" data-act="cerrar">Cancelar</button><button class="b" data-act="club-guardar">Guardar</button></div>`;
+  $('#dlg').showModal();
+}
+
+/* ---------- Club organizador: a dónde vamos y dónde enviar la inscripción ---------- */
+function organizador(r) {
+  const o = r.org || {};
+  const hay = o.club || o.sede || o.contacto || o.tel || o.enviar || o.limite || o.titular || o.banco || o.alias || o.cbu || o.notas;
+  if (!hay) return `<div class="gt">Club organizador y dónde enviar la inscripción</div><button class="b g full" data-act="org-edit">Cargar los datos del club organizador</button>`;
+  const fila = (t, v, copiable) => v ? `<div class="li"><div style="flex:1;min-width:0"><div class="s">${t}</div><div class="t" style="overflow-wrap:anywhere"><b>${esc(v)}</b></div></div>${copiable ? `<button class="link" data-act="copiar" data-t="${copiable}">Copiar</button>` : ''}</div>` : '';
+  return `<div class="gt">Club organizador${o.club ? ' · ' + esc(o.club) : ''}</div>
+  <div class="group">${fila('Sede o dirección', o.sede)}${fila('Contacto', o.contacto)}${fila('Teléfono', o.tel, 'orgtel')}${fila('Enviar la inscripción a', o.enviar, 'orgmail')}${fila('Fecha límite de inscripción', o.limite ? fmtFecha(o.limite) : '')}${fila('Pagar la inscripción a', [o.titular, o.banco].filter(Boolean).join(' · '))}${fila('Alias o CBU', o.alias || o.cbu)}${o.notas ? `<div class="li"><div class="s" style="font-size:15px">${esc(o.notas)}</div></div>` : ''}</div>
+  <button class="b full" data-act="copiar" data-t="org">Copiar los datos de la inscripción</button>
+  <button class="b g full" data-act="org-edit">Editar datos del organizador</button>`;
+}
+
+function mensajeOrg(r) {
+  const o = r.org || {}, c = db.club || {};
+  const van = db.palistas.filter(p => (r.asis[p.id] || {}).va && !esAcomp(p));
+  const total = van.reduce((s, p) => s + montoInscDe(r, p), 0);
+  const L = ['Inscripción · ' + r.nombre + (r.fecha ? ' (' + fmtFecha(r.fecha) + ')' : '') + (o.club ? ' · ' + o.club : '')];
+  L.push('Club: ' + (c.nombre || 'EMCA') + ' · inscribimos ' + van.length + ' palista' + (van.length === 1 ? '' : 's'));
+  L.push('Inscripción + seguro a abonar: ' + money(total));
+  if (o.sede) L.push('Sede: ' + o.sede);
+  if (o.enviar) L.push('Enviar la inscripción a: ' + o.enviar);
+  if (o.limite) L.push('Fecha límite: ' + fmtFecha(o.limite));
+  const pago = [o.titular, o.banco].filter(Boolean).join(' · ');
+  if (pago || o.alias || o.cbu) { L.push(''); L.push('Pagar a: ' + pago); if (o.alias) L.push('Alias: ' + o.alias); if (o.cbu) L.push('CBU/CVU: ' + o.cbu); }
+  if (o.notas) L.push(o.notas);
+  return L.join('\n');
+}
+
+/* ---------- Listas del trailer para copiar y dibujo de las 4 camas ---------- */
+const ORDEN_TIPO = ['K4', 'K2', 'K1', 'K 430', 'C4', 'C2', 'C1', 'Otro'];
+const ordenTipo = t => { const i = ORDEN_TIPO.indexOf(t); return i < 0 ? ORDEN_TIPO.length : i; };
+const enElTrailer = r => trailerIds(r).filter(id => trailerOn(r, id));
+const titulo = (que, r) => que + ' · ' + r.nombre + (r.fecha ? ' · ' + fmtFecha(r.fecha) : '');
+const cuantos = n => n + ' bote' + (n === 1 ? '' : 's');
+// cada bote con su nombre, agrupados por tipo
+function textoBotes(r) {
+  const ids = enElTrailer(r), g = {};
+  ids.forEach(id => { const t = bote(id).tipo || 'Otro'; (g[t] = g[t] || []).push(bote(id).nombre); });
+  const L = [titulo('Botes del trailer', r), 'Total: ' + ids.length];
+  Object.keys(g).sort((a, b) => ordenTipo(a) - ordenTipo(b)).forEach(t => L.push('', t + ': ' + g[t].length, ...g[t].map(n => '- ' + n)));
+  return L.join('\n');
+}
+// solo el bote y quién lo usa
+function textoTrailer(r) {
+  const uso = botesEnUso(r), L = [titulo('Botes y quién los usa', r), ''];
+  enElTrailer(r).forEach(id => { const b = bote(id), l = usanBote(r, id, uso); L.push('- ' + b.nombre + ' (' + (b.tipo || '') + '): ' + (l.length ? quienes(l) : 'sin anotar')); });
+  return L.join('\n');
+}
+
+const LUGAR_CAMA = ['arriba', 'segunda', 'tercera', 'abajo'];
+// cuántos puntitos tiene cada cama: es del trailer, así que vale para todas las regatas
+const lugaresDe = c => { const n = ((db.club || {}).lugares || {})[c]; return n === undefined ? 4 : n; };
+// [[boteId o null, ...] por cama]; un bote que ya no va deja el lugar libre
+function sitiosDe(r) {
+  const van = enElTrailer(r), puestos = new Set(), s = r.sitios || {};
+  return [1, 2, 3, 4].map(c => {
+    const ocupados = Object.keys(s).filter(k => k.startsWith(c + '-') && van.includes(s[k])).map(k => +k.split('-')[1]);
+    return Array.from({ length: Math.max(lugaresDe(c), ...ocupados.map(i => i + 1)) }, (x, i) => { const id = s[c + '-' + i]; if (!van.includes(id) || puestos.has(id)) return null; puestos.add(id); return id; });
+  });
+}
+const sinUbicar = (r, camas) => enElTrailer(r).filter(id => !camas.some(c => c.includes(id))).sort((a, b) => ordenTipo(bote(a).tipo) - ordenTipo(bote(b).tipo));
+function textoCamas(r) {
+  const camas = sitiosDe(r), L = [titulo('Camas del trailer', r)];
+  camas.forEach((c, i) => { const l = c.filter(Boolean); L.push('', 'Cama ' + (i + 1) + ' (' + LUGAR_CAMA[i] + '): ' + cuantos(l.length), ...l.map(id => '- ' + bote(id).nombre + ' (' + (bote(id).tipo || '') + ')')); });
+  const falta = sinUbicar(r, camas);
+  if (falta.length) L.push('', 'Sin ubicar: ' + falta.length, ...falta.map(id => '- ' + bote(id).nombre + ' (' + (bote(id).tipo || '') + ')'));
+  return L.join('\n');
+}
+const siglaBote = b => b.tipo === 'K 430' ? '430' : !b.tipo || b.tipo === 'Otro' ? '•' : b.tipo;
+function vCamas(r) {
+  const camas = sitiosDe(r), uso = botesEnUso(r), falta = sinUbicar(r, camas);
+  const lugares = camas.reduce((s, c) => s + c.length, 0), ubicados = camas.reduce((s, c) => s + c.filter(Boolean).length, 0);
+  const cama = (c, i) => '<div class="piso p' + (i + 1) + '"><div class="cab"><b>Cama ' + (i + 1) + ' · ' + LUGAR_CAMA[i].toUpperCase() + '</b><span class="mut">' + c.filter(Boolean).length + ' de ' + c.length + '</span></div><div class="puntos">'
+    + c.map((id, k) => { const b = id && bote(id); return '<button class="punto ' + (b ? 'lleno' : '') + '" data-act="sitio" data-c="' + (i + 1) + '" data-i="' + k + '" aria-label="Cama ' + (i + 1) + ', lugar ' + (k + 1) + (b ? ': ' + esc(b.nombre) : ', libre') + '"><i>' + (b ? esc(siglaBote(b)) : '+') + '</i><small>' + (b ? esc(b.nombre) : 'libre') + '</small></button>'; }).join('')
+    + '</div><div class="masmenos"><button data-act="lugar-menos" data-c="' + (i + 1) + '">− Sacar puntito</button><button data-act="lugar-mas" data-c="' + (i + 1) + '">+ Otro puntito</button></div></div>';
+  const aparte = enElTrailer(r).map(id => { const l = ACC.filter(([k]) => accDe(r, id)[k] === false).map(x => x[1].toLowerCase()); return l.length ? '<div><b>' + esc(bote(id).nombre) + '</b>: ' + l.join(' y ') + '</div>' : ''; }).join('');
+  const detalle = camas.map((c, i) => { const l = c.filter(Boolean); return l.length ? '<div class="card cama"><b>Cama ' + (i + 1) + ' · ' + LUGAR_CAMA[i].toUpperCase() + '</b>' + l.map(id => { const b = bote(id), u = usanBote(r, id, uso); return '<div class="enc"><div><b>' + esc(b.tipo || '') + '</b> ' + esc(b.nombre) + '<div class="mut">👤 ' + (u.length ? esc(quienes(u)) : 'sin anotar') + '</div><div class="marcas">' + marcasAcc(r, id) + '</div></div></div>'; }).join('') + '</div>' : ''; }).join('');
+  return '<div class="gt">Camas del trailer</div><div class="gf" style="margin-top:0;font-size:16px">Tocá un <b>puntito</b> y elegí el bote que va ahí. Si en una cama entran más o menos, agregá o sacá puntitos.</div>'
+    + '<div class="trailer">' + cama(camas[0], 0) + '<div class="chasis">' + cama(camas[1], 1) + cama(camas[2], 2) + cama(camas[3], 3) + '<div class="base"></div></div><div class="ruedas"><i></i><i></i></div></div>'
+    + '<div class="card" style="font-size:18px"><b>' + ubicados + '</b> de ' + cuantos(enElTrailer(r).length) + ' ubicados · ' + lugares + ' puntitos'
+    + (falta.length ? '<div class="bad" style="margin-top:8px;font-weight:700">Falta ubicar ' + falta.length + ':</div>' + falta.map(id => '<div>' + esc(siglaBote(bote(id))) + ' · ' + esc(bote(id).nombre) + '</div>').join('') : enElTrailer(r).length ? '<div class="ok" style="margin-top:8px;font-weight:700">✓ Están todos ubicados</div>' : '') + '</div>'
+    + (aparte ? '<div class="card" style="font-size:18px"><div class="warn" style="font-weight:700;margin-bottom:6px">🎒 Cargar aparte:</div>' + aparte + '</div>' : '')
+    + detalle
+    + (ubicados ? '<button class="b g full" data-act="copiar" data-t="camas">Copiar cómo quedan las camas</button><button class="b g full" data-act="camas-vaciar">Vaciar las camas</button>' : '');
+}
+function dlgSitio(c, i) {
+  const r = db.regatas.find(x => x.id === ui.regata), camas = sitiosDe(r), actual = camas[c - 1][i];
+  const donde = id => camas.findIndex(x => x.includes(id)) + 1, van = enElTrailer(r);
+  const grupo = id => !van.includes(id) ? 2 : donde(id) ? 1 : 0;
+  const l = botesOrd().map(b => b.id).filter(id => id !== actual).sort((a, b) => grupo(a) - grupo(b) || ordenTipo(bote(a).tipo) - ordenTipo(bote(b).tipo));
+  $('#dlg').innerHTML = '<h2>Cama ' + c + ' · ' + LUGAR_CAMA[c - 1] + ' · lugar ' + (i + 1) + '</h2>'
+    + (actual ? '<p style="font-size:18px;margin-top:0">Ahora está: <b>' + esc(bote(actual).nombre) + '</b></p><button class="b r full" data-act="sitio-sacar" data-c="' + c + '" data-i="' + i + '">Sacar de este lugar</button>' : '')
+    + '<input id="qq" class="srch grande" type="search" placeholder="🔍 Buscar un bote">'
+    + '<div class="mlist" style="max-height:45vh">' + l.map(id => { const b = bote(id), g = grupo(id); return '<button class="lbote elige" data-act="sitio-poner" data-c="' + c + '" data-i="' + i + '" data-b="' + id + '" data-n="' + esc(norm(b.nombre + ' ' + b.tipo)) + '"><b>' + esc(b.tipo || '') + '</b> ' + esc(b.nombre) + '<small>' + (g === 2 ? 'todavía no está en el trailer' : g === 1 ? 'está en la cama ' + donde(id) + ', se mueve acá' : 'sin ubicar') + '</small></button>'; }).join('') + '</div>'
+    + '<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="b g" data-act="cerrar">Cancelar</button></div>';
+  $('#dlg').showModal();
+}
+// deja anotados los lugares tal como se ven, y cambia uno
+function ponerSitio(r, c, i, id) {
+  const s = {};
+  sitiosDe(r).forEach((x, n) => x.forEach((b, k) => { if (b && b !== id) s[(n + 1) + '-' + k] = b; }));
+  if (id) s[c + '-' + i] = id; else delete s[c + '-' + i];
+  r.sitios = s;
+}
+function cambiarLugares(c, n) { db.club = db.club || {}; db.club.lugares = Object.assign({}, db.club.lugares, { [c]: n }); }
+
+function dlgOrg() {
+  const r = db.regatas.find(x => x.id === ui.regata), o = r.org || {};
+  const f = (id, label, v, ph, tipo) => `<label>${label}</label><input id="${id}" ${tipo ? `type="${tipo}"` : ''} value="${esc(v || '')}" placeholder="${esc(ph || '')}" style="width:100%">`;
+  $('#dlg').innerHTML = `<h2>Club organizador</h2>
+   <div class="mut" style="font-size:14px;margin-bottom:4px">El club que hace la regata: a dónde vamos y a quién le mandamos la inscripción.</div>
+   ${f('o-club', 'Club organizador', o.club)}${f('o-sede', 'Sede o dirección', o.sede)}
+   <div class="grid2"><div>${f('o-contacto', 'Contacto', o.contacto)}</div><div>${f('o-tel', 'Teléfono', o.tel)}</div></div>
+   ${f('o-enviar', 'Enviar la inscripción a (mail o WhatsApp)', o.enviar)}${f('o-limite', 'Fecha límite de inscripción', o.limite, '', 'date')}
+   <h2 style="margin-top:18px">Pagar la inscripción</h2>
+   ${f('o-titular', 'Titular', o.titular)}${f('o-banco', 'Banco o billetera', o.banco)}
+   <div class="grid2"><div>${f('o-alias', 'Alias', o.alias)}</div><div>${f('o-cbu', 'CBU / CVU', o.cbu)}</div></div>
+   ${f('o-notas', 'Aclaración (opcional)', o.notas)}
+   <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="b g" data-act="cerrar">Cancelar</button><button class="b" data-act="org-guardar">Guardar</button></div>`;
+  $('#dlg').showModal();
+}
+
+function familias() { return [...new Set(db.palistas.map(p => (p.familia || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b)); }
+function dlgFamilia(pid) {
+  const p = palista(pid), fs = familias();
+  $('#dlg').innerHTML = `<h2>Familia de ${esc(p.nombre)} ${esc(p.apellido)}</h2>
+   <p class="mut" style="margin-top:0">Los de la misma familia pagan <b>una sola nafta</b>.</p>
+   ${fs.length ? `<label>Elegir una familia que ya existe</label><select id="f-famsel" style="width:100%"><option value="">—</option>${fs.map(f => `<option ${norm(f) === norm(p.familia) ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select>` : ''}
+   <label>${fs.length ? 'O escribir una nueva (por ejemplo el apellido)' : 'Nombre de la familia (por ejemplo el apellido)'}</label><input id="f-famnew" style="width:100%" placeholder="Ej: Ejemplo">
+   ${(() => { const hm = db.palistas.filter(x => x.id !== p.id && p.familia && norm(x.familia) === norm(p.familia)); return hm.length ? `<p class="mut">Ahora están juntos: ${esc(p.nombre)}, ${hm.map(x => esc(x.nombre)).join(', ')}.</p>` : ''; })()}
+   <div class="row" style="justify-content:space-between;margin-top:14px">${p.familia ? `<button class="b r" data-act="fam-quitar" data-p="${p.id}">Sacar de la familia</button>` : '<span></span>'}<div class="row"><button class="b g" data-act="cerrar">Cancelar</button><button class="b" data-act="fam-guardar" data-p="${p.id}">Guardar</button></div></div>`;
+  $('#dlg').showModal();
+}
+const val = id => document.getElementById(id).value.trim();
+
+/* ---------- Excel / backup ---------- */
+function descargarArchivo(nombreArch, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombreArch; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+function filasRegata(r) {
+  const est = v => v === true ? 'Pagó' : v === 'asoc' ? 'Paga la asociación' : 'Debe';
+  return db.palistas.map(p => {
+    const a = r.asis[p.id] || {}, pr = pruebasDe(r, p.id), paga = a.va && !esAcomp(p);
+    return {
+      Categoría: p.cat, Apellido: p.apellido, Nombre: p.nombre, DNI: p.dni, Familia: p.familia,
+      Va: a.va ? 'Sí' : 'No', 'Mayor/Menor': paga ? (esMenor(r, p) ? 'Menor' : 'Mayor') : '',
+      'Inscripción + seguro': paga ? est(a.insc) : '', 'Monto inscripción': paga ? montoInscDe(r, p) : '', Nafta: paga ? est(a.nafta) : '',
+      Viaje: a.viaje || '', 'Corre en': pr.map(x => textoPrueba(x, p.id)).join(' | '),
+      'En trailer': pr.map(x => x.bote).filter(b => b && bote(b)).map(b => trailerOn(r, b) ? 'Sí' : 'No').join(' | ')
+    };
+  });
+}
+function exportarExcel(regs, archivo) {
+  const wb = XLSX.utils.book_new();
+  regs.forEach(r => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filasRegata(r)), (r.nombre || 'Regata').replace(/[\\/?*\[\]:]/g, '').slice(0, 31) || 'Regata'));
+  XLSX.writeFile(wb, archivo);
+}
+
+/* ---------- Eventos ---------- */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const act = t.dataset.act, id = t.dataset.id, pid = t.dataset.p;
+  const r = ui.regata && db.regatas.find(x => x.id === ui.regata);
+  const A = () => (r.asis[pid] = r.asis[pid] || {});
+  switch (act) {
+    case 'tab': ui.tab = t.dataset.v; ui.regata = null; ui.q = ''; ui.cat = ''; break;
+    case 'login': {
+      const { data, error } = await sb.auth.signInWithPassword({ email: val('lg-mail'), password: document.getElementById('lg-pass').value });
+      if (error) {
+        // sin conexión con la base no es una clave mal puesta: no hay que decir eso
+        const caida = error.status === 0 || error.status >= 500 || /fetch|network|retryable|timeout/i.test((error.name || '') + ' ' + (error.message || ''));
+        ui.loginMsg = caida ? 'No hay conexión con la base de datos del club. Probá de nuevo en un rato; si sigue igual, avisale a quien te ayuda con la app.' : 'El email o la contraseña no son correctos.';
+        break;
+      }
+      sesion = data.session; ui.loginMsg = ''; await sincronizar(); break; }
+    case 'logout':
+      if (sinSubir() && !confirm('Hay cambios que todavía no se subieron. Quedan guardados en este teléfono. ¿Cerrar sesión igual?')) return;
+      try { await sb.auth.signOut(); } catch (e) {} escribir(claveSesion(), null); sesion = null; break;
+    case 'cerrar': $('#dlg').close(); return;
+    case 'confirmar-import': confirmarImport(); return;
+    case 'reg-edit': dlgRegata(id); return;
+    case 'reg-abrir': ui.regata = id; ui.q = ''; ui.cat = ''; ui.plan = false; break;
+    case 'reg-volver': ui.regata = null; ui.plan = false; break;
+    case 'ayuda': dlgAyuda(); return;
+    case 'ver-plan': ui.plan = true; ui.qp = ''; ui.cplan = ''; render(); window.scrollTo(0, 0); return;
+    case 'cerrar-plan': ui.plan = false; render(); window.scrollTo(0, 0); return;
+    case 'ir-trailer': $('#trailer').scrollIntoView(); return;
+    case 'reg-guardar': {
+      const o = { nombre: val('f-nombre'), fecha: val('f-fecha'), lugar: val('f-lugar'), montoInsc: +val('f-insc') || 0, montoInscMen: +val('f-insc-men') || 0, montoNafta: +val('f-naf') || 0, trailerMax: +val('f-max') || 0 };
+      if (!o.nombre) return alert('Falta el nombre.');
+      if (id) Object.assign(db.regatas.find(x => x.id === id), o); else { const n = { id: uid(), asis: {}, trailer: {}, ...o }; db.regatas.push(n); ui.regata = n.id; }
+      save(); $('#dlg').close(); break; }
+    case 'reg-borrar': if (!confirm('¿Borrar esta regata y todo lo que marcaste en ella?')) return; db.regatas = db.regatas.filter(x => x.id !== id); ui.regata = null; save(); $('#dlg').close(); break;
+    case 'acomp-nuevo': { const n = (prompt('Nombre del acompañante (solo viaja en el micro):') || '').trim(); if (!n) return; const partes = n.split(/\s+/); const p = { id: uid(), apellido: (partes.length > 1 ? partes.slice(1).join(' ') : '').toUpperCase(), nombre: partes[0], dni: '', cuil: '', nac: '', cat: 'ACOMPAÑANTES', familia: '', tel: '' }; db.palistas.push(p); r.asis[p.id] = { va: true, viaje: 'micro' }; save(); break; }
+    case 'fam-edit': dlgFamilia(pid); return;
+    case 'fam-guardar': { const n = (document.getElementById('f-famnew').value || '').trim(), s = (document.getElementById('f-famsel')?.value || '').trim(); const f = n || s; if (!f) return alert('Elegí una familia o escribí un nombre.'); const ex = familias().find(x => norm(x) === norm(f)); palista(pid).familia = ex || f; save(); $('#dlg').close(); break; }
+    case 'fam-quitar': palista(pid).familia = ''; save(); $('#dlg').close(); break;
+    case 'filtro': ui.filtro = t.dataset.v; render(); verResultados(); return;
+    case 'ir-buscar': $('#res').scrollIntoView(); $('#q').focus({ preventScroll: true }); botonBuscar(); return;
+    case 'viaje-set': { const a = A(); a.viaje = a.viaje === t.dataset.v ? '' : t.dataset.v; save(); break; }
+    case 'va': { const a = A(); a.va = !a.va; save(); break; }
+    case 'pago': {
+      const w = t.dataset.w, v = t.dataset.s === 'pago' ? true : t.dataset.s === 'asoc' ? 'asoc' : false;
+      if (w === 'insc') A().insc = v;
+      else { const p = palista(pid), k = famKey(r, p); db.palistas.filter(x => famKey(r, x) === k && (r.asis[x.id] || {}).va).forEach(x => { (r.asis[x.id] = r.asis[x.id] || {}).nafta = v; }); }
+      save(); break; }
+    case 'trailer': { r.trailer = r.trailer || {}; r.trailer[t.dataset.b] = !trailerOn(r, t.dataset.b); save(); break; }
+    case 'sitio': dlgSitio(+t.dataset.c, +t.dataset.i); return;
+    case 'sitio-poner': { const id = t.dataset.b; r.trailer = r.trailer || {}; const nuevo = !trailerOn(r, id) || !trailerIds(r).includes(id); if (nuevo) r.trailer[id] = true; ponerSitio(r, +t.dataset.c, +t.dataset.i, id); save(); $('#dlg').close(); break; }
+    case 'sitio-sacar': { ponerSitio(r, +t.dataset.c, +t.dataset.i, null); save(); $('#dlg').close(); break; }
+    case 'lugar-mas': { const c = +t.dataset.c; cambiarLugares(c, sitiosDe(r)[c - 1].length + 1); save(); break; }
+    case 'lugar-menos': { const c = +t.dataset.c, l = sitiosDe(r)[c - 1], libre = l.lastIndexOf(null); if (libre < 0) { toast(l.length ? 'Primero sacá un bote de esa cama' : 'No quedan puntitos'); return; } l.splice(libre, 1); const s = {}; sitiosDe(r).forEach((x, n) => (n === c - 1 ? l : x).forEach((b, k) => { if (b) s[(n + 1) + '-' + k] = b; })); r.sitios = s; cambiarLugares(c, l.length); save(); break; }
+    case 'camas-vaciar': if (!confirm('¿Sacar todos los botes de las camas?')) return; r.sitios = {}; save(); break;
+    case 'acc': { const e = equipoDe(r, t.dataset.b), v = t.dataset.v === '1'; if (e[t.dataset.k] === v) delete e[t.dataset.k]; else e[t.dataset.k] = v; save(); break; }
+    case 'quien': dlgQuien(t.dataset.b); return;
+    case 'quien-guardar': { const e = equipoDe(r, t.dataset.b); document.querySelectorAll('.qu:not(:disabled)').forEach(c => { if (c.checked) (e.gente[c.value] = e.gente[c.value] || {}).usa = true; else if (e.gente[c.value]) delete e.gente[c.value].usa; }); r.trailer = r.trailer || {}; if (r.trailer[t.dataset.b] === undefined) r.trailer[t.dataset.b] = true; save(); $('#dlg').close(); break; }
+    case 'quien-quitar': { const e = equipoDe(r, t.dataset.b); delete e.gente[t.dataset.p]; r.trailer = r.trailer || {}; if (r.trailer[t.dataset.b] === undefined) r.trailer[t.dataset.b] = true; save(); break; }
+    case 'confirmar-lista': r.confirmada = !r.confirmada; r.confirmadaFecha = r.confirmada ? new Date().toISOString().slice(0, 10) : ''; save(); break;
+    case 'org-edit': dlgOrg(); return;
+    case 'org-guardar': r.org = { club: val('o-club'), sede: val('o-sede'), contacto: val('o-contacto'), tel: val('o-tel'), enviar: val('o-enviar'), limite: val('o-limite'), titular: val('o-titular'), banco: val('o-banco'), alias: val('o-alias'), cbu: val('o-cbu'), notas: val('o-notas') }; save(); $('#dlg').close(); break;
+    case 'club-edit': dlgClub(); return;
+    case 'club-guardar': db.club = { lugares: (db.club || {}).lugares, nombre: val('c-nombre'), cuit: val('c-cuit'), tel: val('c-tel'), email: val('c-email'), direccion: val('c-dir'), titular: val('c-titular'), banco: val('c-banco'), alias: val('c-alias'), cbu: val('c-cbu'), notas: val('c-notas') }; save(); $('#dlg').close(); break;
+    case 'copiar': { const k = t.dataset.t, c = db.club || {}; copiar(k === 'trailer' ? textoTrailer(r) : k === 'botes' ? textoBotes(r) : k === 'camas' ? textoCamas(r) : k === 'org' ? mensajeOrg(r) : k === 'orgmail' ? ((r.org || {}).enviar || '') : k === 'orgtel' ? ((r.org || {}).tel || '') : k === 'lista' ? textoLista(r) : k === 'pago' ? mensajePago(r) : k === 'alias' ? (c.alias || '') : (c.cbu || '')); return; }
+    case 'prueba-nueva': dlgPrueba('', pid, t.dataset.t); return;
+    case 'prueba-edit': dlgPrueba(id, ''); return;
+    case 'prueba-guardar': {
+      const tipo = val('f-pt'), solo = ['K1', 'C1', 'K 430'].includes(tipo);
+      const x = id ? (r.pruebas || []).find(y => y.id === id) : null;
+      const miembros = solo ? [(x && x.miembros[0]) || pid] : [...document.querySelectorAll('.mi:checked')].map(c => c.value);
+      if (!miembros.length || !miembros[0]) return alert('Marcá quién corre en este bote.');
+      const externos = solo ? [] : [...document.querySelectorAll('.extrow')].map(rw => ({ nombre: rw.querySelector('.ex-n').value.trim(), club: rw.querySelector('.ex-c').value.trim() })).filter(e => e.nombre);
+      const o = { tipo, prueba: val('f-pr'), miembros, externos, bote: val('f-pb') };
+      r.pruebas = r.pruebas || [];
+      if (x) Object.assign(x, o); else r.pruebas.push({ id: uid(), ...o });
+      save(); $('#dlg').close(); break; }
+    case 'prueba-borrar': r.pruebas = (r.pruebas || []).filter(y => y.id !== id); save(); $('#dlg').close(); break;
+    case 'trailer-add': dlgTrailer(); return;
+    case 'trailer-guardar': { const b = val('f-tb'); if (!b) return; r.trailer = r.trailer || {}; r.trailer[b] = true; save(); $('#dlg').close(); setTimeout(() => $('#bote-' + b)?.scrollIntoView({ block: 'center' }), 60); break; }
+    case 'pal-edit': dlgPalista(id); return;
+    case 'pal-guardar': {
+      const o = { apellido: val('f-ape').toUpperCase(), nombre: val('f-nom'), dni: val('f-dni').replace(/\D/g, ''), cuil: val('f-cuil').replace(/\D/g, ''), nac: val('f-nac'), cat: val('f-cat'), familia: val('f-fam'), tel: val('f-tel') };
+      if (!o.apellido || !o.nombre) return alert('Faltan apellido y nombre.');
+      if (id) Object.assign(palista(id), o); else db.palistas.push({ id: uid(), ...o });
+      save(); $('#dlg').close(); break; }
+    case 'pal-borrar': if (!confirm('¿Borrar este palista? Se pierde lo que tenga marcado en las regatas.')) return; db.palistas = db.palistas.filter(x => x.id !== id); db.regatas.forEach(g => { delete g.asis[id]; g.pruebas = (g.pruebas || []).map(x => ({ ...x, miembros: (x.miembros || []).filter(m => m !== id) })).filter(x => x.miembros.length); }); save(); $('#dlg').close(); break;
+    case 'bote-edit': dlgBote(id); return;
+    case 'bote-guardar': {
+      const o = { nombre: val('f-bn'), tipo: val('f-bt'), dueno: val('f-bd'), duenoId: val('f-bo') };
+      if (!o.nombre) return alert('Falta el nombre del bote.');
+      if (id) Object.assign(bote(id), o); else db.botes.push({ id: uid(), ...o });
+      save(); $('#dlg').close(); break; }
+    case 'bote-borrar': if (!confirm('¿Borrar este bote? Se saca de las regatas donde estaba asignado.')) return; db.botes = db.botes.filter(x => x.id !== id); db.regatas.forEach(g => { (g.pruebas || []).forEach(x => { if (x.bote === id) x.bote = ''; }); if (g.trailer) delete g.trailer[id]; }); save(); $('#dlg').close(); break;
+    case 'backup': descargarArchivo(`emca-regatas-copia-${new Date().toISOString().slice(0, 10)}.json`, new Blob([JSON.stringify(db)], { type: 'application/json' })); return;
+    case 'exportar-reg': exportarExcel([db.regatas.find(x => x.id === id)], 'regata.xlsx'); return;
+    case 'exportar-todo': if (!db.regatas.length) return alert('No hay regatas todavía.'); exportarExcel(db.regatas, 'emca-regatas.xlsx'); return;
+    default: return;
+  }
+  render();
+});
+document.addEventListener('change', e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const act = t.dataset.act, pid = t.dataset.p;
+  const r = ui.regata && db.regatas.find(x => x.id === ui.regata);
+  if (act === 'p-tipo') { document.getElementById('p-miembros').style.display = ['K1', 'C1', 'K 430'].includes(t.value) ? 'none' : 'block'; return; }
+  if (act === 'viaje' || act === 'bote') { const a = (r.asis[pid] = r.asis[pid] || {}); a[act] = t.value; save(); }
+  else if (act === 'cat') ui.cat = t.value;
+    else if (act === 'import' && t.files[0]) { importarExcel(t.files[0]); t.value = ''; return; }
+  else if (act === 'horarios' && t.files[0]) {
+    const lector = new FileReader();
+    lector.onload = () => {
+      let l = [];
+      try { l = leerPrograma(XLSX.read(new Uint8Array(lector.result), { type: 'array' })); } catch (err) {}
+      const reg = db.regatas.find(x => x.id === ui.regata);
+      if (!l.length || !reg) return alert('No encontré inscripciones de EMCA en ese archivo. Fijate que sea el Excel con los horarios.');
+      reg.horarios = l; save(); render();
+    };
+    lector.readAsArrayBuffer(t.files[0]); t.value = ''; return;
+  }
+  else if (act === 'restore' && t.files[0]) {
+    t.files[0].text().then(tx => { try { const d = JSON.parse(tx); if (!d.palistas) throw 0; if (!confirm('Esto reemplaza todo lo que hay ahora. ¿Seguro?')) return; db = d; save(); render(); } catch (x) { alert('Ese archivo no es una copia válida.'); } });
+    t.value = ''; return;
+  } else return;
+  render();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'lg-pass') document.querySelector('[data-act="login"]').click(); });
+/* El buscador de la regata queda fijo arriba mientras se recorre la lista, y desde
+   cualquier otra parte de la pantalla hay un botón que lleva hasta él. */
+function verResultados() { const r = document.getElementById('res'), b = document.querySelector('.busca'); if (r && b && r.getBoundingClientRect().top < b.offsetHeight - 2) r.scrollIntoView(); }
+function botonBuscar() { const p = document.getElementById('pal'), b = document.querySelector('.irbusca'); if (!p || !b) return; const c = p.getBoundingClientRect(); b.hidden = c.top < 120 && c.bottom > 200; }
+window.addEventListener('scroll', botonBuscar, { passive: true });
+document.addEventListener('input', e => { if (e.target.id === 'qq') { const q = norm(e.target.value); document.querySelectorAll('.elige').forEach(x => { x.hidden = !x.dataset.n.includes(q); }); } });
+document.addEventListener('input', e => { if (e.target.dataset.act === 'qp') { ui.qp = e.target.value; render(); } });
+document.addEventListener('change', e => { if (e.target.dataset.act === 'cplan') { ui.cplan = e.target.value; render(); } });
+document.addEventListener('input', e => { if (e.target.dataset.act === 'q') { ui.q = e.target.value; render(); verResultados(); } });
+document.addEventListener('change', e => { if (e.target.dataset.act === 'cat') setTimeout(verResultados); });
+iniciar();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
