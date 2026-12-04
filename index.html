@@ -576,6 +576,60 @@ dialog::backdrop{background:rgba(60,50,35,.45)}
 @media (min-width:700px) and (max-width:1099px) and (orientation:portrait){
   .grupos{flex:1}.minis{flex:none}
 }
+/* ---------- Movimiento de burbujas (solo transform, scale, translate y opacity) ---------- */
+.fondo-b{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.fondo-b i{position:absolute;bottom:-110px;border-radius:50%;background:radial-gradient(circle at 32% 27%,rgba(255,255,255,.95) 0 7%,rgba(255,255,255,.35) 22%,rgba(255,255,255,.04) 55%,rgba(var(--t),.2) 100%);box-shadow:inset 0 0 0 1px rgba(var(--t),.2),0 8px 14px -10px rgba(75,62,42,.35);animation:subida var(--d) linear var(--e) infinite;will-change:transform}
+.fondo-b i b{display:block;width:100%;height:100%}
+@keyframes subida{0%{transform:translate(0,0);opacity:0}8%{opacity:1}35%{transform:translate(16px,-38vh)}68%{transform:translate(-14px,-76vh)}90%{opacity:.8}100%{transform:translate(8px,calc(-100vh - 140px));opacity:0}}
+
+/* el agua de cada categoría */
+.ficha.cap{isolation:isolate}
+.ficha.cap>:not(.marea){position:relative;z-index:1}
+.ficha.cap>.riel{display:none}
+.cap .tx small{color:#48423c;font-weight:800}
+.ficha.cap{grid-template-rows:auto 1fr;padding-bottom:9px}
+.marea{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+.marea i{position:absolute;left:0;bottom:0;width:200%;height:calc(12% + var(--n) * 56%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath fill='%23ee8c86' d='M0 9C12 0 38 0 50 9S88 18 100 9V100H0z'/%3E%3C/svg%3E") 0 0/50% 100% repeat-x;opacity:.34;animation:olear 7s linear infinite}
+.marea i::after{content:'';position:absolute;inset:0;background:inherit;background-position:25% 0;transform:translate(-6%,7px);opacity:.7}
+.cap.aldia .marea i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath fill='%23f6c02c' d='M0 9C12 0 38 0 50 9S88 18 100 9V100H0z'/%3E%3C/svg%3E");opacity:.42}
+.cap.nadie .marea i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath fill='%23cfc9bf' d='M0 9C12 0 38 0 50 9S88 18 100 9V100H0z'/%3E%3C/svg%3E");height:12%}
+.cap:nth-child(2n) .marea i{animation-duration:9s;animation-delay:-3s}
+.cap:nth-child(3n) .marea i{animation-duration:8s;animation-delay:-5s}
+@keyframes olear{to{transform:translateX(-50%)}}
+.reg.llenando .marea{animation:llenar 1.1s cubic-bezier(.2,.9,.3,1) both}
+.reg.llenando .cap:nth-child(2n) .marea{animation-delay:.09s}
+.reg.llenando .cap:nth-child(n+3) .marea{animation-delay:.18s}
+.reg.llenando .cap:nth-child(n+5) .marea{animation-delay:.27s}
+.reg.llenando .cap:nth-child(n+7) .marea{animation-delay:.36s}
+@keyframes llenar{from{transform:translateY(78%)}}
+
+/* la gota que se desliza por la barra de abajo */
+.tabbar{--i:0}
+.tabbar::before{content:'';position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/4);border-radius:26px;background:linear-gradient(180deg,#fffefc,#efebe4);box-shadow:inset 0 1.5px 0 #fff,0 3px 0 #cfc9bf,0 10px 14px -7px rgba(75,62,42,.45);transform:translateX(calc(var(--i) * 100%));transition:transform .55s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+.tabbar button{z-index:1;flex:1 1 0;max-width:none}
+.tabbar button.on{background:none;box-shadow:none}
+.tabbar button svg.d3{transition:translate .45s cubic-bezier(.3,1.5,.5,1),scale .45s cubic-bezier(.3,1.5,.5,1)}
+.tabbar button.on svg.d3{translate:0 -1px;scale:1.14}
+
+/* la hoja sube desde abajo y lo de adentro llega en cascada */
+.hoja.entra{animation:hoja-sube .55s cubic-bezier(.2,1.12,.32,1)}
+@keyframes hoja-sube{from{translate:0 105%}}
+.hoja.entra .hcuerpo>*{animation:llegar .42s cubic-bezier(.2,.8,.2,1) both}
+.hoja.entra .hcuerpo>:nth-child(1){animation-delay:.12s}.hoja.entra .hcuerpo>:nth-child(2){animation-delay:.17s}.hoja.entra .hcuerpo>:nth-child(3){animation-delay:.22s}.hoja.entra .hcuerpo>:nth-child(4){animation-delay:.27s}.hoja.entra .hcuerpo>:nth-child(n+5){animation-delay:.32s}
+@keyframes llegar{from{translate:0 22px;opacity:0}}
+.velo.entra{animation:velo .3s ease-out}
+
+/* toque, burbujitas y vuelo del bote */
+.capa-b{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden}
+.capa-b i{position:absolute;left:0;top:0;border-radius:50%}
+.capa-b .onda{width:26px;height:26px;margin:-13px 0 0 -13px;border:1.5px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(120,100,75,.22),inset 0 0 9px rgba(255,255,255,.8)}
+.capa-b .gotita{background:radial-gradient(circle at 32% 27%,#fff 0 10%,rgba(255,255,255,.5) 30%,rgba(var(--t),.55) 100%);box-shadow:inset 0 0 0 1px rgba(var(--t),.55)}
+.capa-b .viajero{display:flex;align-items:center;justify-content:center;font:900 16px Nunito,system-ui,sans-serif;font-style:normal;color:#fff;background:radial-gradient(circle at 36% 28%,color-mix(in srgb,var(--c) 66%,#fff),var(--c) 58%,color-mix(in srgb,var(--c) 84%,#000));box-shadow:inset 0 2px 1px rgba(255,255,255,.35),0 14px 18px -8px rgba(60,45,25,.6)}
+.capa-b .viajero.clara{color:#3a2800}
+.papelitos i{opacity:.8}
+.burbuja.recien i{animation-delay:.5s;animation-fill-mode:both}
+@media (min-width:700px){.marea i{height:calc(14% + var(--n) * 56%)}}
+@media (prefers-reduced-motion:reduce){.fondo-b i{animation:none;bottom:auto;top:var(--y)}.marea i,.reg.llenando .marea,.hoja.entra,.hoja.entra .hcuerpo>*,.velo.entra,.burbuja.recien i{animation:none}.tabbar::before,.tabbar button svg.d3{transition:none}}
 </style>
 </head>
 <body>
@@ -1007,7 +1061,7 @@ function vRegata() {
   const tarjetas = l => armar(l) || '<div class="card mut">No hay nadie para mostrar.</div>';
   const grupos = GRUPOS.map(([k, n]) => { const l = ordenPalistas(db.palistas).filter(p => grupoDe(p) === k); return { k, n, l, v: l.filter(p => A(p.id).va), d: l.filter(debe).length }; }).filter(g => g.l.length);
   const ficha = g => { const luz = !g.v.length ? 'nadie' : g.d ? 'debe' : 'aldia', det = !g.v.length ? 'nadie' : g.d ? g.d + (g.d === 1 ? ' debe' : ' deben') : 'al día';
-    return '<button class="ficha cap ' + luz + '" data-act="hoja" data-v="g:' + g.k + '" aria-label="' + g.n + ': van ' + g.v.length + ' de ' + g.l.length + ', ' + det + '"><b class="nom">' + g.n + '</b><span class="ojo">' + g.v.length + '</span><span class="tx"><small>van de ' + g.l.length + '</small><em>' + det + '</em></span><span class="riel"><i style="width:' + Math.round(g.v.length * 100 / g.l.length) + '%"></i></span></button>'; };
+    return '<button class="ficha cap ' + luz + '" style="--n:' + (g.v.length / g.l.length).toFixed(2) + '" data-act="hoja" data-v="g:' + g.k + '" aria-label="' + g.n + ': van ' + g.v.length + ' de ' + g.l.length + ', ' + det + '"><span class="marea" aria-hidden="true"><i></i></span><b class="nom">' + g.n + '</b><span class="ojo">' + g.v.length + '</span><span class="tx"><small>van de ' + g.l.length + '</small><em>' + det + '</em></span><span class="riel"><i style="width:' + Math.round(g.v.length * 100 / g.l.length) + '%"></i></span></button>'; };
   const camas = sitiosDe(r), ubic = camas.reduce((s, c) => s + c.filter(Boolean).length, 0);
   const falta = falI + falN;
   const conGente = botesOrd().filter(b => usanBote(r, b.id, uso).length);
@@ -1516,6 +1570,84 @@ document.addEventListener('input', e => { if (e.target.dataset.act === 'q') { ui
 document.addEventListener('change', e => { if (e.target.dataset.act === 'cat') setTimeout(verResultados); });
 iniciar();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+<script>
+/* Movimiento de burbujas */
+(() => {
+  const quieto = matchMedia('(prefers-reduced-motion:reduce)');
+  const nuevo = (padre, clase, css) => { const e = document.createElement('i'); e.className = clase; e.style.cssText = css; padre.appendChild(e); return e; };
+  const ROJO = '217,56,52', AMA = '240,180,30', GRIS = '150,135,110', VERDE = '70,170,110';
+
+  // 1. fondo: pocas, grandes y lentas
+  const fondo = document.createElement('div'); fondo.className = 'fondo-b'; fondo.setAttribute('aria-hidden', 'true');
+  [[6, 74, 31, ROJO], [19, 22, 22, GRIS], [34, 40, 27, AMA], [52, 16, 19, GRIS], [66, 96, 38, GRIS], [79, 30, 24, ROJO], [90, 54, 33, AMA], [44, 12, 17, ROJO], [12, 48, 29, AMA]]
+    .forEach(([x, t, d, c], k) => nuevo(fondo, '', 'left:' + x + '%;width:' + t + 'px;height:' + t + 'px;--t:' + c + ';--d:' + d + 's;--e:-' + (k * 7.3 % d).toFixed(1) + 's;--y:' + (12 + k * 29 % 80) + '%'));
+  document.body.appendChild(fondo);
+
+  // capa de efectos (adentro de la ventana abierta, si hay una, para que se vea por encima)
+  const capa = () => { const donde = document.querySelector('dialog[open]') || document.body; let c = donde.querySelector(':scope > .capa-b'); if (!c) { c = document.createElement('div'); c.className = 'capa-b'; c.setAttribute('aria-hidden', 'true'); donde.appendChild(c); } return c; };
+  const anim = (e, k, o) => { const a = e.animate(k, o); a.onfinish = () => e.remove(); };
+  function burbujitas(x, y, tono, n = 9) {
+    if (quieto.matches) return;
+    for (let k = 0; k < n; k++) {
+      const t = 6 + (k * 37 % 13), e = nuevo(capa(), 'gotita', 'width:' + t + 'px;height:' + t + 'px;--t:' + tono);
+      const x0 = x - t / 2 + (k - n / 2) * 7, y0 = y - t / 2, dx = (k - n / 2) * 5 + (k % 2 ? 9 : -9), dy = -(46 + (k * 53 % 62));
+      anim(e, [{ transform: 'translate(' + x0 + 'px,' + y0 + 'px) scale(.3)', opacity: 0 }, { opacity: 1, offset: .2 }, { transform: 'translate(' + (x0 + dx) + 'px,' + (y0 + dy) + 'px) scale(1)', opacity: .85, offset: .8 }, { transform: 'translate(' + (x0 + dx * 1.15) + 'px,' + (y0 + dy - 12) + 'px) scale(1.5)', opacity: 0 }], { duration: 850 + k * 35, delay: k * 28, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards' });
+    }
+  }
+
+  // 2. al apretar: se achica, sale una onda del dedo y vuelve con rebote suave
+  const DATOS = ['act', 'v', 'p', 'w', 's', 'b', 'c', 'i', 'id', 't'];
+  const señas = el => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + DATOS.map(k => el.dataset[k] === undefined ? '' : '[data-' + k + '="' + CSS.escape(el.dataset[k]) + '"]').join('');
+  let apretado = null;
+  const rebote = el => el.animate([{ scale: .955 }, { scale: 1.028, offset: .45 }, { scale: .992, offset: .72 }, { scale: 1 }], { duration: 460, easing: 'ease-out' });
+  addEventListener('pointerdown', e => {
+    const el = e.target.closest('button:not([disabled]),label.elige'); if (!el || quieto.matches) return;
+    apretado = { el, s: señas(el), a: el.animate([{ scale: 1 }, { scale: .955 }], { duration: 110, fill: 'forwards', easing: 'ease-out' }) };
+    anim(nuevo(capa(), 'onda', ''), [{ transform: 'translate(' + e.clientX + 'px,' + e.clientY + 'px) scale(.4)', opacity: .95 }, { transform: 'translate(' + e.clientX + 'px,' + e.clientY + 'px) scale(3.4)', opacity: 0 }], { duration: 520, easing: 'cubic-bezier(.15,.7,.3,1)' });
+  }, true);
+  const soltar = () => { const p = apretado; if (!p) return; apretado = null; setTimeout(() => { p.a.cancel(); const el = p.el.isConnected ? p.el : document.querySelector(p.s); if (el) rebote(el); }, 30); };
+  addEventListener('pointerup', soltar, true); addEventListener('pointercancel', soltar, true);
+
+  // 3. la gota de la barra: se estira mientras viaja
+  const barra = document.getElementById('nav'); let tab = null;
+  const gota = () => { const l = [...barra.querySelectorAll('button')], k = l.findIndex(b => b.classList.contains('on')); if (k < 0 || k === tab) return; barra.style.setProperty('--i', k);
+    if (tab !== null && !quieto.matches) try { barra.animate([{ scale: '1 1' }, { scale: (1 + Math.abs(k - tab) * .22) + ' .84', offset: .38 }, { scale: '.94 1.05', offset: .72 }, { scale: '1 1' }], { duration: 550, pseudoElement: '::before' }); } catch (x) {}
+    tab = k; };
+  new MutationObserver(gota).observe(barra, { childList: true }); gota();
+
+  // 4. al completar algo, y el bote que vuela hasta su lugar
+  addEventListener('click', e => {
+    const el = e.target.closest('[data-act]'); if (!el) return;
+    const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + 6, d = el.dataset;
+    if (d.act === 'pago' && d.s !== 'debe') setTimeout(() => burbujitas(x, y, d.s === 'asoc' ? AMA : VERDE), 40);
+    else if (d.act === 'va' && !el.classList.contains('on')) setTimeout(() => burbujitas(x, y, VERDE, 7), 40);
+    else if (d.act === 'confirmar-lista' || d.act === 'quien-guardar' || d.act === 'copiar') setTimeout(() => burbujitas(x, y, AMA), 40);
+    else if (d.act === 'sitio-poner' && !quieto.matches) {
+      const chapa = el.querySelector('.chapa'), o = (chapa || el).getBoundingClientRect(), c = d.c, i = d.i;
+      setTimeout(() => {
+        const meta = document.querySelector('.burbuja[data-c="' + c + '"][data-i="' + i + '"]'); if (!meta) return;
+        const bola = meta.querySelector('i'), m = meta.getBoundingClientRect(), t = bola.offsetWidth || 60, fx = m.left + m.width / 2 - t / 2, fy = m.top, ox = o.left + o.width / 2 - t / 2, oy = o.top + o.height / 2 - t / 2;
+        const v = nuevo(capa(), 'viajero' + (meta.classList.contains('clara') ? ' clara' : ''), 'width:' + t + 'px;height:' + t + 'px;--c:' + meta.style.getPropertyValue('--c'));
+        v.textContent = bola.textContent;
+        const pos = (px, py, sx, sy) => 'translate(' + px + 'px,' + py + 'px) scale(' + sx + ',' + sy + ')';
+        anim(v, [{ transform: pos(ox, oy, .45, .45) }, { transform: pos((ox + fx) / 2, Math.min(oy, fy) - 90, .9, 1.16), offset: .48 }, { transform: pos(fx, fy - 6, .94, 1.12), offset: .82 }, { transform: pos(fx, fy + 3, 1.2, .82), offset: .92 }, { transform: pos(fx, fy, 1, 1) }], { duration: 620, easing: 'cubic-bezier(.45,.05,.35,1)' });
+        setTimeout(() => burbujitas(fx + t / 2, fy + t / 3, GRIS, 6), 590);
+      }, 0);
+    }
+  }, true);
+
+  // el agua sube al entrar a la regata, y una categoría que queda al día festeja con burbujitas
+  let habia = false; const antes = {};
+  const mirar = () => {
+    const reg = document.querySelector('#app .reg');
+    if (reg && !habia && !quieto.matches) { reg.classList.add('llenando'); setTimeout(() => reg.classList.remove('llenando'), 1700); }
+    habia = !!reg;
+    if (!reg || document.querySelector('.hoja')) return;
+    reg.querySelectorAll('.ficha').forEach(f => { const k = f.dataset.v, ahora = f.classList.contains('aldia'); if (antes[k] === false && ahora) setTimeout(() => { const r = f.getBoundingClientRect(); burbujitas(r.left + r.width / 2, r.top + r.height / 2, AMA, 14); rebote(f); }, 250); antes[k] = ahora; });
+  };
+  new MutationObserver(mirar).observe(document.getElementById('app'), { childList: true }); mirar();
+})();
 </script>
 </body>
 </html>
