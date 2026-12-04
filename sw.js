@@ -1,6 +1,6 @@
 // Guarda la app en el teléfono para que abra sin internet.
 // Los datos no pasan por acá: la base (supabase.co) nunca se guarda en esta caché.
-const CACHE = 'emca-regatas-v4';
+const CACHE = 'emca-regatas-v5';
 const LIBRERIAS = [
   'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'
