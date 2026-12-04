@@ -1,6 +1,6 @@
 // Guarda la app en el teléfono para que abra sin internet.
 // Los datos no pasan por acá: la base (supabase.co) nunca se guarda en esta caché.
-const CACHE = 'emca-regatas-v2';
+const CACHE = 'emca-regatas-v3';
 const LIBRERIAS = [
   'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'
@@ -29,6 +29,7 @@ self.addEventListener('fetch', e => {
   if (p.method !== 'GET') return;
   const url = new URL(p.url);
   if (LIBRERIAS.includes(p.url)) return e.respondWith(caches.match(p.url).then(r => r || fetch(p)));
+  if (/^fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) return e.respondWith(caches.open(CACHE).then(async c => (await c.match(p)) || fetch(p).then(r => { c.put(p, r.clone()); return r; })));
   if (url.origin !== location.origin) return;
   const clave = p.mode === 'navigate' && (url.pathname === new URL('./', location).pathname || url.pathname === new URL('./index.html', location).pathname) ? './' : p;
   e.respondWith(redPrimero(p, clave));
