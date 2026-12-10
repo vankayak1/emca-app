@@ -1112,7 +1112,7 @@ function vRegata() {
     pagos: () => ['Pagos', '<div class="gt">Inscripción + seguro</div><div class="group">' + fila('Total', pagan.length + ' que pagan', money(totI)) + fila('Ya cobrado', '', money(cobI), 'ok') + (iAsoc.length ? fila('Lo paga la asociación', '', money(asoI)) : '') + fila('Falta cobrar', '', money(falI), falI > 0 ? 'bad' : 'ok') + '</div><div class="gt">Nafta (una por familia)</div><div class="group">' + fila('Total', famTot + ' naftas', money(totN)) + fila('Ya cobrado', '', money(cobN), 'ok') + (famAsoc ? fila('Lo paga la asociación', '', money(asoN)) : '') + fila('Falta cobrar', '', money(falN), falN > 0 ? 'bad' : 'ok') + '</div>' + dondePagar()],
     listas: () => ['Copiar listas', hojaListas(r)],
     mat: () => ['Materiales', hojaMateriales(r)],
-    mas: () => ['La regata', '<button class="b ' + (r.confirmada ? 'g' : '') + ' full" data-act="confirmar-lista">' + (r.confirmada ? '✓ Lista confirmada · tocá para reabrir' : 'Confirmar lista de los que van') + '</button><button class="b g full" data-act="reg-edit" data-id="' + r.id + '">Editar fecha y montos</button><button class="b g full" data-act="acomp-nuevo">+ Agregar un acompañante</button><button class="b g full" data-act="ayuda">Cómo usar la app</button><button class="b g full" data-act="exportar-reg" data-id="' + r.id + '">Descargar esta regata en Excel</button><button class="b g full" data-act="ver-plan">Turnos para compartir botes (con el Excel)</button>' + organizador(r)]
+    mas: () => ['La regata', '<button class="b ' + (r.confirmada ? 'g' : '') + ' full" data-act="confirmar-lista">' + (r.confirmada ? '✓ Lista confirmada · tocá para reabrir' : 'Confirmar lista de los que van') + '</button><button class="b g full" data-act="reg-edit" data-id="' + r.id + '">Editar fecha y montos</button><button class="b g full" data-act="acomp-nuevo">+ Agregar un acompañante</button><button class="b g full" data-act="ayuda">Cómo usar la app</button><button class="b g full" data-act="exportar-reg" data-id="' + r.id + '">Descargar Excel de palistas</button><button class="b g full" data-act="ver-plan">Turnos para compartir botes (con el Excel)</button>' + organizador(r)]
   };
   let hoja = null;
   if (ui.hoja && ui.hoja.startsWith('g:')) { const g = grupos.find(x => 'g:' + x.k === ui.hoja); if (g) hoja = [g.n + ' · van ' + g.v.length + ' de ' + g.l.length, tarjetas(g.l)]; }
@@ -1145,7 +1145,7 @@ function vDatos() {
   <div class="group"><button class="li" data-act="club-edit"><div><div class="t">Datos de EMCA y dónde pagan los palistas</div><div class="s">${esc((db.club && (db.club.alias || db.club.nombre)) || 'Todavía no cargaste nada')}</div></div><span class="chev"></span></button></div>
   <div class="gt">Tus datos</div>
   <div class="group">
-   <button class="li" data-act="exportar-todo"><div><div class="t">Pasar todo a Excel</div><div class="s">Una hoja por regata, con quién va, quién pagó y los botes</div></div><span class="chev"></span></button>
+   <button class="li" data-act="exportar-todo"><div><div class="t">Pasar todo a Excel</div><div class="s">Una hoja por regata, con los palistas que van, sus pagos y sus botes</div></div><span class="chev"></span></button>
    <button class="li" data-act="backup"><div><div class="t">Guardar una copia de seguridad</div><div class="s">Baja un archivo con todo. Sirve por si algo sale mal</div></div><span class="chev"></span></button>
    <label class="li" style="cursor:pointer"><div><div class="t">Recuperar una copia</div><div class="s">Solo si hace falta volver atrás: reemplaza todo lo actual</div></div><span class="chev"></span><input type="file" accept=".json" data-act="restore" hidden></label>
   </div>
@@ -1332,7 +1332,7 @@ const LISTAS = [
 ];
 function hojaListas(r) {
   if (!vanOrdenados(r).length) return '<div class="card mut">Primero marcá quién va a la regata.</div>';
-  return '<p class="mut lis-ayuda">Tocá una lista y después pegala en WhatsApp.</p>' + LISTAS.map(([k, t, s]) => '<button class="b g full lis" data-act="copiar" data-t="' + k + '"><b>📋 ' + t + '</b><small>' + s + '</small></button>').join('') + ((r.materiales || []).length || vanAparte(r).length ? '<button class="b g full lis" data-act="copiar" data-t="mat"><b>📋 Materiales</b><small>Lo que llevamos y cuántos</small></button>' : '');
+  return '<button class="b full" data-act="exportar-reg" data-id="' + r.id + '">⬇️ Descargar Excel de palistas</button><p class="mut lis-ayuda">O tocá una lista para copiarla y pegala en WhatsApp.</p>' + LISTAS.map(([k, t, s]) => '<button class="b g full lis" data-act="copiar" data-t="' + k + '"><b>📋 ' + t + '</b><small>' + s + '</small></button>').join('') + ((r.materiales || []).length || vanAparte(r).length ? '<button class="b g full lis" data-act="copiar" data-t="mat"><b>📋 Materiales</b><small>Lo que llevamos y cuántos</small></button>' : '');
 }
 function textoDeLista(k, r) {
   const A = p => r.asis[p.id] || {}, todos = vanOrdenados(r), van = todos.filter(p => !esAcomp(p)), acomp = todos.filter(esAcomp);
@@ -1518,22 +1518,38 @@ const val = id => document.getElementById(id).value.trim();
 
 /* ---------- Excel / backup ---------- */
 function descargarArchivo(nombreArch, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombreArch; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+// solo los palistas que van: sin los que no van y sin los acompañantes
 function filasRegata(r) {
   const est = v => v === true ? 'Pagó' : v === 'asoc' ? 'Paga la asociación' : 'Debe';
-  return db.palistas.map(p => {
-    const a = r.asis[p.id] || {}, pr = pruebasDe(r, p.id), paga = a.va && !esAcomp(p);
+  const van = vanOrdenados(r).filter(p => !esAcomp(p)), uso = botesEnUso(r);
+  return van.map(p => {
+    const a = r.asis[p.id] || {};
+    const nafta = van.filter(x => famKey(r, x) === famKey(r, p)).map(x => (r.asis[x.id] || {}).nafta).find(Boolean);
     return {
-      Categoría: p.cat, Apellido: p.apellido, Nombre: p.nombre, DNI: p.dni, Familia: p.familia,
-      Va: a.va ? 'Sí' : 'No', 'Mayor/Menor': paga ? (esMenor(r, p) ? 'Menor' : 'Mayor') : '',
-      'Inscripción + seguro': paga ? est(a.insc) : '', 'Monto inscripción': paga ? montoInscDe(r, p) : '', Nafta: paga ? est(a.nafta) : '',
-      Viaje: a.viaje || '', 'Corre en': pr.map(x => textoPrueba(x, p.id)).join(' | '),
-      'En trailer': pr.map(x => x.bote).filter(b => b && bote(b)).map(b => trailerOn(r, b) ? 'Sí' : 'No').join(' | ')
+      'Categoría': p.cat || '', Apellido: p.apellido || '', Nombre: p.nombre || '', DNI: p.dni || '',
+      'Inscripción + seguro': est(a.insc), 'Monto inscripción': montoInscDe(r, p), Nafta: est(nafta),
+      'Corre en': [...new Set(pruebasDe(r, p.id).map(x => x.tipo + (x.prueba ? ' ' + x.prueba : '')))].join(', '),
+      Bote: botesOrd().filter(b => usanBote(r, b.id, uso).some(x => x.p.id === p.id)).map(b => b.nombre).join(', '),
+      Viaje: a.viaje === 'micro' ? 'Micro' : a.viaje === 'particular' ? 'Particular' : '', Familia: p.familia || ''
     };
   });
 }
+function hojaExcel(r) {
+  const filas = filasRegata(r), ws = XLSX.utils.json_to_sheet(filas);
+  // cada columna del ancho de su texto más largo, para que se lea sin acomodar nada
+  ws['!cols'] = Object.keys(filas[0] || {}).map(k => ({ wch: Math.min(40, Math.max(k.length, ...filas.map(f => String(f[k]).length)) + 2) }));
+  return ws;
+}
 function exportarExcel(regs, archivo) {
-  const wb = XLSX.utils.book_new();
-  regs.forEach(r => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filasRegata(r)), (r.nombre || 'Regata').replace(/[\\/?*\[\]:]/g, '').slice(0, 31) || 'Regata'));
+  if (!window.XLSX) return alert('Para bajar el Excel hace falta internet. Conectate, abrí la app de nuevo y probá otra vez.');
+  const con = regs.filter(r => filasRegata(r).length);
+  if (!con.length) return alert('Todavía no marcaste ningún palista que vaya.');
+  const wb = XLSX.utils.book_new(), usados = [];
+  con.forEach(r => {
+    const base = (r.nombre || 'Regata').replace(/[\\/?*\[\]:]/g, '').slice(0, 28) || 'Regata';
+    let n = base, i = 2; while (usados.includes(n.toLowerCase())) n = base + ' ' + i++;
+    usados.push(n.toLowerCase()); XLSX.utils.book_append_sheet(wb, hojaExcel(r), n);
+  });
   XLSX.writeFile(wb, archivo);
 }
 
@@ -1640,7 +1656,7 @@ document.addEventListener('click', async e => {
       save(); $('#dlg').close(); break; }
     case 'bote-borrar': if (!confirm('¿Borrar este bote? Se saca de las regatas donde estaba asignado.')) return; db.botes = db.botes.filter(x => x.id !== id); db.regatas.forEach(g => { (g.pruebas || []).forEach(x => { if (x.bote === id) x.bote = ''; }); if (g.trailer) delete g.trailer[id]; }); save(); $('#dlg').close(); break;
     case 'backup': descargarArchivo(`emca-regatas-copia-${new Date().toISOString().slice(0, 10)}.json`, new Blob([JSON.stringify(db)], { type: 'application/json' })); return;
-    case 'exportar-reg': exportarExcel([db.regatas.find(x => x.id === id)], 'regata.xlsx'); return;
+    case 'exportar-reg': { const g = db.regatas.find(x => x.id === id); exportarExcel([g], 'palistas ' + ((g.nombre || '').replace(/[^\p{L}\p{N} .-]/gu, '').trim() || 'regata') + '.xlsx'); return; }
     case 'exportar-todo': if (!db.regatas.length) return alert('No hay regatas todavía.'); exportarExcel(db.regatas, 'emca-regatas.xlsx'); return;
     default: return;
   }
